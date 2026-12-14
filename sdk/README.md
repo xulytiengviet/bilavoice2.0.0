@@ -30,3 +30,6 @@ CSP for G2P: script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://ra
 
 ## Build
 npm run build:sdk; npm run check:sdk; npm test. Generated bundle embeds converter, RingCore, RingAudio, SpeechIR and pinned G2P loader.
+
+## Single-file demo
+[Download standalone HTML](BilaVoice-Online-Offline.html). Embeds SDK 1.0.0 snapshot and also loads the official CDN; choose offline or online manually. Core works without network; real speech and WASM assets retain their documented requirements.
