@@ -52,7 +52,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   if(!response.ok) throw Error('Thiếu danh sách tệp.');
   await meta.put(url('files.json'),response);
   const entries=Object.entries(await files());
-  await Promise.all(entries.filter(([p])=>!(/^(models|runtime|app)\//.test(p))).map(async([path,spec])=>{
+  await Promise.all(entries.filter(([p])=>!(/^(models|runtime)\//.test(p))).map(async([path,spec])=>{
     if(!await cache.match(key(spec))) await cache.put(key(spec),(await download(path,spec))());
   }));
 })()));

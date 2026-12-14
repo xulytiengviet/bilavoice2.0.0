@@ -1,8 +1,12 @@
 # BilaVoice 4.2 · Giọng đọc tiếng Việt
 
-[Demo trên Chrome](https://xulytiengviet.github.io/bilavoice2.0.0/) · [Đặc tả IR và ngoại lệ](docs/SPEECH-IR.md) · [C++17](native/bilavoice.cpp) · [Server](https://github.com/xulytiengviet/Server)
+[Demo trên Chrome](https://xulytiengviet.github.io/bilavoice2.0.0/) · [Thuyết minh video](https://xulytiengviet.github.io/bilavoice2.0.0/app/) · [Đặc tả IR và ngoại lệ](docs/SPEECH-IR.md) · [C++17](native/bilavoice.cpp) · [Server](https://github.com/xulytiengviet/Server)
 
 Long Ngo phát triển. Mã ứng dụng MIT. **Gói giọng V-TTS chỉ dùng phi thương mại** theo CC BY-NC 4.0. Xem [ghi công và điều kiện riêng](NOTICE.txt).
+
+## Thuyết minh YouTube
+
+[Trang Live](app/README.md) tự nạp hai giọng dùng chung với trang đọc. Chọn **Nữ** hoặc **Nam** rồi bấm **Nghe thử**. Có thể nghe câu mẫu ngay cả khi chưa mở video. Nhận dạng tiếng Anh và dịch chỉ cần khi xử lý phụ đề hoặc video.
 
 ## Dùng trên Chrome
 

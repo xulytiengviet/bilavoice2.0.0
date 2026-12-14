@@ -27,11 +27,15 @@ async function control(reg) {
   });
 }
 
+export async function voiceStorage() {
+  const reg=await navigator.serviceWorker.register(new URL('../sw.js',import.meta.url));
+  await control(reg);
+}
+
 export async function offline() {
   if(!('serviceWorker' in navigator)) return notice('Chế độ ngoại tuyến cần HTTPS hoặc localhost.',true);
   try {
-    const reg=await navigator.serviceWorker.register('./sw.js');
-    await control(reg);
+    await voiceStorage();
     const label=button.querySelector('span');
     const mb=n=>Math.ceil(n/1048576);
     function send(action) {

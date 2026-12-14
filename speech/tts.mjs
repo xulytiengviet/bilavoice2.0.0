@@ -91,3 +91,19 @@ export async function createSynth(ort,g2p,read,progress=()=>{}) {
     return pcm;
   };
 }
+
+// A successful model load alone does not establish either speaker's readiness.
+export async function checkVoices(render,progress=()=>{},phrase='a') {
+  const samples={phrase};
+  for(const [i,id] of ['NF','NM1'].entries()) {
+    progress(i+1);
+    const pcm=await render(phrase,id);
+    const first=samples.NF;
+    if(!(pcm instanceof Float32Array)||!pcm.every(Number.isFinite)||
+       !pcm.some(x=>Math.abs(x)>.001)) throw Error('Tín hiệu giọng '+id+' không hợp lệ.');
+    if(first && pcm.length===first.length && pcm.every((x,j)=>x===first[j]))
+      throw Error('Hai giọng trả về cùng một tín hiệu.');
+    samples[id]=pcm;
+  }
+  return samples;
+}

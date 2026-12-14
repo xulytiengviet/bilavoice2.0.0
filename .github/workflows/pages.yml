@@ -13,8 +13,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    outputs:
-      edge_voice: ${{ steps.edge_voice.outcome }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,16 +21,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install pinned Edge TTS CLI
-        if: github.event_name != 'pull_request'
-        id: edge_install
-        continue-on-error: true
-        run: python -m pip install edge-tts==7.4.2
-      - name: Generate and validate real Edge voice samples
-        id: edge_voice
-        if: github.event_name != 'pull_request'
-        continue-on-error: true
-        run: python tools/edge_voice_ci.py
       - run: python tools/site.py
       - run: npm run check
       - name: C++17, B27 full table, IR, WAV and SDK
@@ -47,6 +35,7 @@ jobs:
           pid=$!
           trap 'kill "$pid"' EXIT
           CHROME_PATH="$(command -v google-chrome)" node tests/chrome.mjs
+          BV_CAPTURE=1 CHROME_PATH="$(command -v google-chrome)" node tests/live-chrome.mjs
           for voice in NF NM1; do
             test "$(build/bilavoice data/registry-v1.tsv restore build/$voice.wav)" = 'Xin chào, tôi yêu tiếng Việt.'
           done
@@ -54,15 +43,6 @@ jobs:
         if: github.event_name != 'pull_request'
         with:
           path: site
-  edge-voice-acceptance:
-    if: github.event_name != 'pull_request'
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require real Edge TTS samples 2/2
-        env:
-          EDGE_OUTCOME: ${{ needs.test.outputs.edge_voice }}
-        run: test "$EDGE_OUTCOME" = success
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test

@@ -18,11 +18,6 @@ def stage():
     for folder in ("speech", "app", "sdk"):
         names += [p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob("*")
                   if p.suffix in {".css", ".js", ".mjs", ".svg", ".html"} or p.name == "LICENSE"]
-    # Only copy fixed, generated public samples. Never publish arbitrary audio/text.
-    for name in ("manifest.json", "hoaimy.mp3", "namminh.mp3"):
-        path = ROOT / "app" / "edge-samples" / name
-        if path.is_file():
-            names.append(path.relative_to(ROOT).as_posix())
     for name in set(names):
         dest = target / name
         dest.parent.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,5 @@
 // One background bootstrap per tab. Foreground work may be cancelled independently.
-export function createClient({storage,voiceState,status,spawn=()=>new Worker(
+export function createClient({storage,voiceState,status,onSamples,spawn=()=>new Worker(
   new URL('./worker.mjs',import.meta.url),{type:'module'})}) {
   // TTS and ASR keep independent sessions. A microphone error must not evict both voices.
   function channel() {
@@ -39,8 +39,11 @@ export function createClient({storage,voiceState,status,spawn=()=>new Worker(
   function prepare() {
     if(warm) return warm;
     voiceState('loading','Đang chuẩn bị hai giọng…');
-    warm=storage.then(()=>speech.send({action:'prepare'},text=>voiceState('loading',text)))
-      .then(()=>{
+    const request={action:'prepare'};
+    if(onSamples) request.preview=true;
+    warm=storage.then(()=>speech.send(request,text=>voiceState('loading',text)))
+      .then(({samples})=>{
+        if(samples) onSamples?.(samples);
         ready=true;
         voiceState('ready','Cả hai giọng đã sẵn sàng');
       },error=>{

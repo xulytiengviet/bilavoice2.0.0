@@ -1,14 +1,118 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BilaVoice Live · YouTube EN → VI</title><link rel="stylesheet" href="app.css?v=1.5.0"></head><body>
-<header><div><strong>BilaVoice Live</strong><span>YOUTUBE · EN → VI · v1.6.0</span></div><a href="../">BilaVoice SDK</a></header>
-<main><div class="intro"><h1>Xem tiếng Anh. Nghe tiếng Việt.</h1><p>Phiên dịch song song và xuất hai tệp phụ đề SRT đồng bộ.</p></div>
-<section class="load"><label for="url">URL YouTube tiếng Anh</label><div class="row"><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"><button id="load" class="secondary">Mở video</button></div><p id="playerStatus" class="hint">Dán URL YouTube; video sẽ tự nạp.</p></section>
-<section class="workspace"><div class="player"><div id="video"><div class="placeholder">YouTube video</div></div></div><div class="caption"><div><small>ENGLISH · ĐANG NGHE</small><p id="liveEn">—</p></div><div><small>TIẾNG VIỆT · ĐANG DỊCH</small><p id="liveVi">—</p></div></div></section>
-<section class="controls"><div class="quickbar"><button id="start" class="primary-start">Bắt đầu phiên dịch</button><button id="stop" class="secondary" disabled>Dừng</button></div><div class="health-grid" aria-label="Trạng thái sẵn sàng"><span id="healthVideo">Video · chưa nạp</span><span id="healthTranslation">Dịch · chưa nạp</span><span id="healthVoice">Giọng · chưa bật</span><span id="healthSTT">STT · đang kiểm tra</span></div><p id="nextAction" class="hint" aria-live="polite">Dán URL và bấm Bắt đầu. Hệ thống tự kiểm tra các bước còn thiếu.</p><p class="hint">Khi Chrome hỏi, chọn <strong>tab BilaVoice Live</strong> và bật chia sẻ âm thanh. Giọng đọc phát ở cửa sổ riêng; giữ cửa sổ đó mở. Khi tua hoặc tạm dừng, phiên dừng để giữ mốc thời gian.</p>
-<div class="audio-panel"><h3>Chế độ âm thanh</h3><div class="row"><label class="audio-choice"><input id="original" type="checkbox" checked> Nghe tiếng Anh gốc</label><label class="audio-choice"><input id="speak" type="checkbox" checked> Thuyết minh tiếng Việt</label><button id="viOnly" class="secondary">Chỉ nghe tiếng Việt</button></div><div class="neural-panel"><h3>Giọng thuyết minh Microsoft Neural</h3><fieldset class="voice-options"><legend>Chọn giọng tiếng Việt</legend><label class="voice-option"><input type="radio" name="neuralProfile" value="hoaimy" checked><span><strong>HoaiMy · Nữ</strong><small>vi-VN-HoaiMyNeural</small><small id="hoaiAvailable">Chưa kiểm định Azure</small></span></label><label class="voice-option"><input type="radio" name="neuralProfile" value="namminh"><span><strong>NamMinh · Nam</strong><small>vi-VN-NamMinhNeural</small><small id="namAvailable">Đang kiểm tra…</small></span></label></fieldset><details class="advanced-voice"><summary>Nguồn giọng &amp; kiểm tra nâng cao</summary><label>Nguồn giọng Microsoft<select id="voiceRoute"><option value="auto">AUTO · giọng trình duyệt hoặc Azure</option><option value="edge">Cầu nối Edge · không cần Azure key nếu có giọng</option><option value="azure" selected>Azure Speech Online · mặc định</option><option value="browser">Chỉ Web Speech của trình duyệt</option></select></label><div class="row"><button id="voiceTest" class="secondary">Nghe thử &amp; bật giọng đã chọn</button><button id="voiceRefresh" class="secondary">Kiểm tra giọng trình duyệt</button><button id="voice" class="secondary">Mở cửa sổ giọng</button></div></details><label><input id="voiceConsent" type="checkbox"> Cho phép giọng online gửi văn bản bản dịch (cần cho Microsoft Neural)</label><div class="edge-sample-panel"><h3>Giọng mẫu tạo tự động từ Edge TTS</h3><p id="edgeSampleStatus" role="status" class="hint">Đang kiểm tra mẫu CI…</p><button id="edgeSamplePlay" class="secondary" disabled>Nghe thử cả hai giọng CI</button><div class="row"><label>HoaiMy <audio id="hoaimySample" preload="none"></audio></label><label>NamMinh <audio id="namminhSample" preload="none"></audio></label></div><p class="hint">Mẫu cố định do CI tạo, không cần Azure key để phát. Thuyết minh câu mới vẫn cần engine trực tiếp; không dùng mẫu CI để báo Giọng sẵn sàng.</p></div><p id="voiceStatus" class="hint" role="status" aria-live="polite">Chưa kiểm định Azure. HoaiMy được chọn mặc định.</p><p class="hint">Azure là mặc định; chỉ báo Giọng sẵn sàng khi cả HoaiMy và NamMinh tổng hợp và phát WAV đạt kiểm định. Cần xác thực Azure một lần hoặc máy chủ token được cấu hình. Chỉ phát thuyết minh ở cửa sổ riêng để tránh thu ngược âm thanh.</p></div><p id="audioStatus" class="hint" role="status">Nghe cả hai giọng. Chọn chế độ trước khi bắt đầu.</p><p class="hint">Giọng Microsoft Edge HoaiMy (Nữ) / NamMinh (Nam) được ưu tiên khi khả dụng; cần Internet và cho phép gửi văn bản. Không nhấn mute trong YouTube. BilaVoice tắt âm thanh gốc tại loa nhưng vẫn giữ luồng audio cho STT; giọng tiếng Việt phát ở cửa sổ riêng. Nếu Chrome không hỗ trợ đổi trực tiếp, dừng và bắt đầu lại để áp dụng.</p></div><div class="row"><label><input id="consent" type="checkbox"> Cho phép STT online nếu không có gói tiếng Anh cục bộ</label></div>
-<details id="advanced"><summary>Cấu hình nâng cao &amp; chẩn đoán</summary><div class="row"><button id="prepare" class="secondary">Nạp / kiểm tra bộ dịch</button><label><input id="localSpeech" type="checkbox"> Chỉ STT cục bộ, không chuyển online</label></div><label>Engine STT<select id="engine"><option value="chrome">Web Speech – không cần API key</option><option value="deepgram">Deepgram – âm thanh tab PCM16</option></select></label><label>Deepgram temporary token / API key (chỉ trong bộ nhớ)<input type="password" id="credential" autocomplete="off" placeholder="Không lưu khóa"></label><label>Loại xác thực<select id="scheme"><option value="bearer">Temporary access token</option><option value="token">API key cá nhân</option></select></label><label>Hoặc token endpoint HTTPS (tùy chọn)<input id="endpoint" type="url" placeholder="https://your-server.example/token"></label><p class="hint">Chrome Speech nhận dạng track âm thanh tiếng Anh, không dùng SDK STT tiếng Việt. Nếu local không có gói tiếng Anh, bỏ chọn local và xác nhận gửi audio online. Deepgram có thể phát sinh phí. Dữ liệu không lưu trên server BilaVoice. Chrome Translator cần gói EN → VI lần đầu.</p><button id="installEn" class="secondary">Cài gói STT tiếng Anh local</button><div id="diagnostic" class="hint"></div></details>
-<div id="state" class="status" role="status" aria-live="polite">Chưa bắt đầu.</div></section>
-<section><div class="row spread"><h2>Phụ đề song song</h2><div><button id="retry" class="secondary">Dịch lại mục lỗi/chưa dịch</button><button id="clear" class="secondary">Xóa phụ đề</button></div></div><p class="hint">Chrome Speech: timestamp ước tính từ video. Deepgram: timestamp từ luồng audio, đồng bộ gần đúng. SRT nhập sẵn giữ nguyên timestamp. Bản dịch có thể chậm hơn video vài giây.</p><label>Nhập SRT tiếng Anh có sẵn (phương án thay thế nếu STT không hoạt động)<input type="file" id="import" accept=".srt,text/plain"></label><div class="subgrid"><article><div class="row spread"><h3>English · SRT</h3><span id="enCount">0 đoạn</span></div><textarea id="enSrt" readonly aria-label="SRT tiếng Anh" spellcheck="false"></textarea><div class="row"><button id="copyEn">Copy English</button><button id="saveEn" class="secondary">Tải EN.srt</button></div></article><article><div class="row spread"><h3>Tiếng Việt · SRT</h3><span id="viCount">0 đoạn</span></div><textarea id="viSrt" readonly aria-label="SRT tiếng Việt" spellcheck="false"></textarea><div class="row"><button id="copyVi">Copy tiếng Việt</button><button id="saveVi" class="secondary">Tải VI.srt</button></div></article></div></section>
-<footer>Long Ngo · MIT · 2026 · <a href="https://github.com/xulytiengviet/bilavoice2.0.0/tree/main/app">Mã nguồn</a> · <a href="../sdk/">BilaVoice SDK</a></footer></main>
-<script src="https://xulytiengviet.github.io/bilavoice2.0.0/sdk/v1/bilavoice.js"></script><script src="core.js"></script><script src="audio-routing.js"></script><script src="neural-voices.js?v=1.5.0"></script><script src="azure-gate.js?v=1.5.0"></script><script src="quick-start.js?v=1.5.0"></script><script src="app.js?v=1.5.0"></script><script src="edge-samples.js?v=1.6.0"></script><script src="edge-sample-ui.js?v=1.6.0"></script>
-</body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f3f6fa">
+  <title>BilaVoice Live · Thuyết minh tiếng Việt</title>
+  <link rel="icon" href="../speech/mark.svg">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap head">
+    <h1><img width="32" height="32" src="../speech/mark.svg" alt="">BilaVoice <span>Live</span></h1>
+    <a href="../">Đọc văn bản <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a>
+  </div></header>
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="address">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="5" fill="#d82826"/><path d="M10 8 17 12 10 16Z" fill="white"/></svg>
+        <input id="url" aria-label="Liên kết video YouTube" type="url" placeholder="Dán liên kết YouTube…" autocomplete="off" spellcheck="false">
+      </div>
+      <button id="load">Mở video</button>
+      <button id="start" class="primary"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" d="M5 3 17 10 5 17Z"/></svg>Bắt đầu</button>
+      <button id="stop" disabled><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>Dừng</button>
+    </div>
+    <div class="workspace">
+      <section class="panel screen" aria-label="Video và phụ đề trực tiếp">
+        <div class="player">
+          <div class="empty">
+            <svg aria-hidden="true" viewBox="0 0 208 68" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+              <path d="M5 31v6m10-13v20m10-30v40m10-28v16m10-32v48m10-37v26m10-17v8m78-8v8m10-17v26m10-37v48m10-32v16m10-28v40m10-30v20m10-13v6"/>
+              <circle cx="104" cy="34" r="28" stroke-width="2"/><path d="M98 23 115 34 98 45Z" fill="currentColor" stroke="none"/>
+            </svg>
+            <strong>Thuyết minh video YouTube</strong>
+            <span>Tiếng Anh → Tiếng Việt</span>
+          </div>
+        </div>
+        <div class="subtitle"><span>EN</span><p id="liveEn" lang="en">Phụ đề tiếng Anh</p></div>
+        <div class="subtitle vietnamese"><span>VI</span><p id="liveVi" lang="vi">Bản dịch tiếng Việt</p></div>
+      </section>
+      <aside class="panel settings">
+        <h2>Giọng thuyết minh tiếng Việt</h2>
+        <div class="statusrow">
+          <span id="voiceState" role="status" data-state="loading">Đang nạp hai giọng tiếng Việt…</span>
+          <button id="reloadVoice" class="flat" hidden>Thử lại</button>
+        </div>
+        <div class="selector" role="group" aria-label="Giọng thuyết minh">
+          <button type="button" data-voice="NF" aria-pressed="true">Nữ</button>
+          <button type="button" data-voice="NM1" aria-pressed="false">Nam</button>
+        </div>
+        <div class="preview">
+          <label for="sample">Câu nghe thử</label>
+          <input id="sample" maxlength="180" autocomplete="off" value="Xin chào." spellcheck="false">
+          <button id="listen" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zm13-1q4 4 0 8m3-11q7 7 0 14"/></svg>
+            <span>Nghe thử</span>
+          </button>
+        </div>
+        <div class="line"><h3>Âm thanh video</h3><button id="viOnly" class="flat">Chỉ nghe tiếng Việt</button></div>
+        <label class="switch">Thuyết minh tiếng Việt<input type="checkbox" role="switch" id="speak" checked></label>
+        <label class="switch">Tiếng gốc<input type="checkbox" role="switch" id="original" checked></label>
+        <p id="audioStatus" class="note"></p>
+        <p id="storage" class="note">Lần đầu tải khoảng 176 MiB. Hai giọng dùng chung dữ liệu trên máy.</p>
+      </aside>
+    </div>
+    <div class="activity" role="status">
+      <span id="playerStatus" hidden></span><span id="state">Có thể nghe thử mà chưa cần mở video.</span>
+    </div>
+    <details id="advanced" class="panel">
+      <summary>Nhận dạng và dịch <span id="healthSTT"></span></summary>
+      <div class="options">
+        <div class="stack">
+          <label for="engine">Nhận dạng tiếng Anh</label>
+          <select id="engine"><option value="chrome">Chrome</option><option value="deepgram">Deepgram</option></select>
+          <div id="chromeSettings" class="stack">
+            <label><input type="checkbox" id="localSpeech"> Chỉ nhận dạng trên máy</label>
+            <button id="installEn">Cài gói tiếng Anh trên Chrome</button>
+          </div>
+          <div id="remoteSettings" class="stack" hidden>
+            <label for="scheme">Xác thực Deepgram</label>
+            <select id="scheme"><option value="bearer">Token tạm thời</option><option value="token">Khóa API cá nhân</option></select>
+            <input type="password" id="credential" aria-label="Khóa hoặc token Deepgram" autocomplete="off" placeholder="Khóa hoặc token, chỉ dùng trong phiên này">
+            <input type="url" id="endpoint" aria-label="Địa chỉ cấp token" placeholder="Hoặc địa chỉ HTTPS cấp token">
+          </div>
+          <label><input type="checkbox" id="consent" autocomplete="off"> Cho phép gửi âm thanh tab để nhận dạng trực tuyến khi cần.</label>
+        </div>
+        <div class="stack">
+          <h3>Dịch Anh → Việt</h3>
+          <p class="note">Bộ dịch của Chrome có thể cần tải thêm dữ liệu. Thuyết minh trực tiếp dùng cửa sổ phát riêng để tránh thu lại tiếng Việt.</p>
+          <button id="prepare">Chuẩn bị bộ dịch</button>
+          <p class="note">Khi chia sẻ, chọn tab BilaVoice Live có video và bật chia sẻ âm thanh tab.</p>
+        </div>
+      </div>
+    </details>
+    <details class="panel" id="subtitles">
+      <summary>Phụ đề SRT <span id="cueCount"></span></summary>
+      <div class="filebar">
+        <label>Nhập SRT tiếng Anh <input type="file" id="import" accept=".srt,text/plain"></label>
+        <button id="retry">Dịch lại đoạn lỗi</button><button id="clear">Xóa phụ đề</button>
+      </div>
+      <div class="options">
+        <div class="stack">
+          <div class="line"><h3>Tiếng Anh</h3><span id="enCount"></span></div>
+          <textarea id="enSrt" aria-label="SRT tiếng Anh" readonly spellcheck="false"></textarea>
+          <div class="actions"><button id="copyEn">Sao chép</button><button id="saveEn">Lưu SRT</button></div>
+        </div>
+        <div class="stack">
+          <div class="line"><h3>Tiếng Việt</h3><span id="viCount"></span></div>
+          <textarea id="viSrt" aria-label="SRT tiếng Việt" readonly spellcheck="false"></textarea>
+          <div class="actions"><button id="copyVi">Sao chép</button><button id="saveVi">Lưu SRT</button></div>
+        </div>
+      </div>
+    </details>
+    <footer><span>Long Ngo · <a href="https://github.com/xulytiengviet/bilavoice2.0.0/tree/main/app">Mã nguồn MIT</a></span><a href="../NOTICE.txt">Giọng V-TTS · CC BY-NC 4.0</a></footer>
+  </main>
+</body>
+</html>

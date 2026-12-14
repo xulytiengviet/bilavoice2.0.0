@@ -1,4 +1,4 @@
-import {createSynth} from './tts.mjs';
+import {createSynth,checkVoices} from './tts.mjs';
 const root=new URL('../',import.meta.url);
 const runtime=new URL('runtime/',root).href;
 let synth,recognizer;
@@ -15,9 +15,6 @@ async function initVoice() {
     if(!response.ok) throw Error('Chưa có tệp '+name);
     return new Uint8Array(await response.arrayBuffer());
   },(i,n)=>note('Đang mở mô hình · '+i+'/'+n));
-  // Both speaker IDs use the same four sessions. Run one short, silent pass to warm WASM.
-  note('Đang khởi động bộ đọc…');
-  await render('a','NF');
   return render;
 }
 
@@ -36,7 +33,10 @@ self.onmessage=async({data})=>{
   try {
     if(data.action==='prepare') {
       synth??=await initVoice();
-      postMessage({ready:true});
+      // Reuse the silent readiness probes for instant audition in Live.
+      const probes=await checkVoices(synth,n=>note('Đang kiểm tra giọng · '+n+'/2'),data.preview?'Xin chào.':'a');
+      if(data.preview) postMessage({ready:true,samples:probes},[probes.NF.buffer,probes.NM1.buffer]);
+      else postMessage({ready:true});
     } else if(data.action==='tts') {
       if(!synth) throw Error('Chưa chuẩn bị giọng đọc.');
       const pcm=await synth(data.text,data.voice,data.rate,(i,n)=>note('Đang tạo giọng · '+i+'/'+n));
