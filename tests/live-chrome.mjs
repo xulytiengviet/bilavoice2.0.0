@@ -241,6 +241,21 @@ try {
       };
     });
   }
+  // Reproduce a wrong-window choice before the real (or simulated) tab selection.
+  await output.evaluate(() => {
+    const capture = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+    let attempt = 0;
+    navigator.mediaDevices.getDisplayMedia = async (options) => {
+      if (attempt++ !== 0) return capture(options);
+      const video = { getSettings: () => ({displaySurface:'window'}), stop() {window.opener.badVideoStopped=true;} };
+      const audio = { stop() {window.opener.badAudioStopped=true;} };
+      return { getVideoTracks:()=>[video], getAudioTracks:()=>[audio], getTracks:()=>[video,audio] };
+    };
+  });
+  await output.locator('#share').click();
+  await page.waitForFunction(() => document.querySelector('#state').textContent.includes('E401') && !document.querySelector('#start').disabled);
+  assert.ok(await page.evaluate(() => window.badVideoStopped && window.badAudioStopped && !window.testRec));
+  await output.locator('#share').waitFor({state:'visible'});
   await output.locator('#share').click();
   try {
     await page.waitForFunction(
@@ -259,6 +274,7 @@ try {
   if (!realCapture) {
     const options = await page.evaluate(() => window.captureOptions);
     assert.equal(options.selfBrowserSurface, 'exclude');
+    assert.equal(options.monitorTypeSurfaces, 'exclude');
     assert.equal(options.audio.suppressLocalAudioPlayback, true);
   }
   await page.waitForFunction(() =>

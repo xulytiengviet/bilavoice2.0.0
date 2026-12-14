@@ -5,6 +5,7 @@ const output = createOutput();
 const button = document.getElementById('share');
 const message = document.getElementById('message');
 const title = document.getElementById('label');
+document.getElementById('cancelCapture').onclick = () => window.close();
 window.bilaSpeaker = {
   connect(start, share) {
     if (!share) {
@@ -14,14 +15,18 @@ window.bilaSpeaker = {
     button.disabled = false;
     button.onclick = async () => {
       button.disabled = true;
+      message.textContent = share ? 'Đang chờ Chrome. Chọn Tab Chrome → BilaVoice Live, bật âm thanh tab.' : 'Đang bật loa…';
       try {
-        // Start both browser operations within the same user gesture.
-        await Promise.all([output.unlock(), start()]);
+        // Begin both operations in the gesture; do not begin STT until audio unlock succeeds.
+        const unlocking = output.unlock();
+        unlocking.catch(() => {});
+        await start(unlocking);
         button.hidden = true;
         message.textContent = 'Đang chờ bản dịch…';
         window.opener?.focus();
       } catch (error) {
         message.textContent = error.message;
+        button.textContent = share ? 'Chia sẻ lại tab video' : 'Bật lại tiếng Việt';
         button.disabled = false;
       }
     };

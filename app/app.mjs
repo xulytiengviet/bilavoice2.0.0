@@ -259,6 +259,9 @@ function closeSpeaker() {
 }
 function openSpeaker() {
   if (voiceWindow && !voiceWindow.closed) {
+    waiting = !session;
+    controls();
+    state('Trong cửa sổ Loa tiếng Việt, bấm Chia sẻ lại và chọn Tab Chrome → BilaVoice Live.');
     voiceWindow.focus();
     return;
   }
@@ -266,13 +269,13 @@ function openSpeaker() {
   if (!voiceWindow) throw Error('Hãy cho phép cửa sổ bật lên để phát thuyết minh riêng.');
   waiting = true;
   controls();
-  state('Tiếp tục trong cửa sổ Loa tiếng Việt. Giữ cửa sổ này mở khi đang xem.');
+  state('Trong cửa sổ Loa tiếng Việt: chia sẻ Tab Chrome → BilaVoice Live và bật âm thanh tab.');
   popupPoll = setInterval(() => {
     if (voiceWindow?.closed) {
       closeSpeaker();
       if (session && !session.closing) void stop('Cửa sổ loa đã đóng. Bấm Bắt đầu để mở lại.');
       else {
-        state('Đã đóng cửa sổ loa.');
+        if ($('state').dataset.error !== 'true') state('Đã đóng cửa sổ loa.');
         controls();
       }
     }
@@ -289,22 +292,26 @@ window.addEventListener('message', (event) => {
     return;
   const win = voiceWindow,
     share = !session;
-  speaker().connect(async () => {
+  speaker().connect(async (unlocking) => {
     if (win !== voiceWindow || win.closed) throw Error('Phiên đã đóng.');
-    outputReady = true;
     waiting = false;
     try {
-      if (share) await start(win);
+      if (share) await start(win, unlocking);
       else {
+        await unlocking;
+        if (win !== voiceWindow || win.closed) throw Error('Phiên đã đóng.');
+        outputReady = true;
         controls();
         state('Đã bật thuyết minh.');
       }
     } catch (e) {
       outputReady = false;
-      waiting = !!voiceWindow;
-      state(e.message, true);
+      // Release the main toolbar after a rejected source, even if the speaker is open.
+      waiting = false;
+      const error = A.captureError(e);
+      state(error.message, true);
       controls();
-      throw e;
+      throw error;
     }
   }, share);
 });
@@ -556,10 +563,10 @@ function capture(silent, win) {
     throw Error('Chrome chưa hỗ trợ tắt tiếng gốc tại loa.');
   return devices.getDisplayMedia(A.captureOptions(silent, win !== window));
 }
-async function start(win = window) {
+async function start(win = window, unlocking = null) {
   if (starting || session) return;
   if (!ready || !translator) throw Error('Video hoặc bộ dịch chưa sẵn sàng');
-  if ($('speak').checked && (!outputReady || !voiceReady))
+  if ($('speak').checked && ((!outputReady && !unlocking) || !voiceReady))
     throw Error('Giọng đọc chưa sẵn sàng. Bật giọng hoặc tắt thuyết minh.');
   const choice = sttChoice(),
     engine = $('engine').value,
@@ -568,6 +575,7 @@ async function start(win = window) {
   const silent = !$('original').checked;
   starting = true;
   controls();
+  state('Đang chờ Chrome chia sẻ âm thanh tab video…');
   let stream = null,
     s = null;
   try {
@@ -576,11 +584,16 @@ async function start(win = window) {
     if (win !== window && (win !== voiceWindow || win.closed)) throw Error('Đã hủy chia sẻ.');
     const surfaceTrack = stream.getVideoTracks()[0];
     const track = stream.getAudioTracks()[0];
-    if (!track) throw Error('Chưa chia sẻ âm thanh tab. Chọn tab và bật Chia sẻ âm thanh.');
     A.verifyTab(surfaceTrack, handle, () =>
       win.confirm('Chrome chưa cung cấp mã tab. Bạn đã chọn đúng tab BilaVoice Live có video?'),
     );
+    A.verifyAudio(track);
     A.assertSuppression(track, silent);
+    if (unlocking) {
+      await unlocking;
+      if (win !== voiceWindow || win.closed) throw Error('Đã hủy chia sẻ.');
+      outputReady = true;
+    }
     s = {
       stream,
       track,
@@ -643,7 +656,7 @@ async function start(win = window) {
   } catch (e) {
     if (s && session === s) await stop('', true);
     else stream?.getTracks().forEach((t) => t.stop());
-    throw e;
+    throw A.captureError(e);
   } finally {
     starting = false;
     controls();

@@ -587,3 +587,8 @@ footer a {
 @media (max-width: 360px) {
   .preview { grid-template-columns: 1fr; }
 }
+
+.capture-hint { color: var(--muted); font-size: 13px; margin-top: 9px; }
+.capture-steps { margin: 0; padding-left: 22px; font-size: 14px; }
+.capture-steps li + li { margin-top: 5px; }
+.output { gap: 10px; }
