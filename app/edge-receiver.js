@@ -1,5 +1,5 @@
 (()=>{'use strict';const $=id=>document.getElementById(id);if(new URLSearchParams(location.search).get('receiver')!=='1')return;const P=globalThis.BilaEdgeLink;let link=null,listener=null,busy=false;
-$('receiverPanel').hidden=false;const status=s=>$('receiverStatus').textContent=s;
+$('receiverPanel').hidden=false;const supplied=new URLSearchParams(location.hash.slice(1)).get('offer');if(supplied){try{P.signal(supplied,'offer');$('edgeOffer').value=supplied;history.replaceState(null,'',location.pathname+location.search);}catch{}}const status=s=>$('receiverStatus').textContent=s;
 function close(){const old=link;link=null;old?.close();listener?.({type:'bila-stop'});status('Đã ngắt kết nối.');}
 globalThis.BilaEdgeReceiver={send(m){return !!link?.send(m);},listen(fn){listener=fn;},get connected(){return !!link?.connected;}};
 function run(fn){return async()=>{if(busy)return;busy=true;try{await fn();}catch(e){status(e.message);}finally{busy=false;}};}
