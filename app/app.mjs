@@ -6,6 +6,7 @@ import './quick-start.js';
 import { createClient } from '../speech/client.mjs';
 import { voiceStorage } from '../speech/offline.mjs';
 import { createNarrator, createOutput } from './narration.mjs';
+import { createGoogleOutput } from './google-voice.mjs';
 
 const $ = (id) => document.getElementById(id),
   C = globalThis.BilaSubtitle,
@@ -25,7 +26,7 @@ let player = null,
   voiceWindow = null,
   voiceReady = false,
   audioChanging = false,
-  voiceSelection = 'NF',
+  voiceSelection = 'AUTO',
   preparePromise = null,
   quickBusy = false,
   localStatus = 'unknown',
@@ -101,6 +102,22 @@ let previewEpoch = 0,
 let storageFailed = false,
   samples;
 const preview = createOutput();
+const googlePreview = createGoogleOutput();
+let localPhase='loading', localText='Đang chuẩn bị giọng nội bộ…', localDetail='', localStarted=false, voiceDiscoveryDone=false;
+const selectedSpeaker=()=>voiceSelection==='AUTO'?(googlePreview.voice()?'GOOGLE':'NF'):voiceSelection;
+function loadLocal() {localStarted=true;client.preload();}
+function refreshVoice() {
+  const g=googlePreview.voice(), useGoogle=selectedSpeaker()==='GOOGLE';
+  if(!useGoogle&&!localStarted&&(voiceDiscoveryDone||voiceSelection!=='AUTO'))loadLocal();
+  voiceReady=useGoogle||localPhase==='ready';
+  const phase=useGoogle?'ready':localPhase;
+  $('voiceState').dataset.state=phase;
+  $('voiceState').textContent=useGoogle?'Đã tìm thấy '+g.name:localPhase==='ready'?'Hai giọng nội bộ đã sẵn sàng':localText;
+  $('reloadVoice').hidden=phase!=='error';
+  $('voiceSource').textContent=useGoogle?'Google · '+(g.localService?'Trên thiết bị':'Dịch vụ giọng trực tuyến'):'V-TTS · Xử lý trên thiết bị';
+  $('storage').textContent=useGoogle?'Giọng Google có thể gửi văn bản đến dịch vụ đọc. Chọn Nam/Nữ để đọc nội bộ.':localPhase==='error'?localDetail:storageFailed?'Không lưu được mô hình ngoại tuyến.':localPhase==='ready'?'Đã kiểm tra Nam/Nữ nội bộ.':'Giọng nội bộ tải khoảng 176 MiB khi cần.';
+  controls();
+}
 function speaker() {
   try {
     return voiceWindow && !voiceWindow.closed ? voiceWindow.bilaSpeaker : null;
@@ -121,31 +138,23 @@ const client = createClient({
     samples = data;
   },
   voiceState(phase, text, detail) {
-    voiceReady = phase === 'ready';
-    if (!voiceReady) samples = undefined;
-    $('voiceState').dataset.state = phase;
-    $('voiceState').textContent = voiceReady ? 'Hai giọng đã sẵn sàng' : text;
-    $('reloadVoice').hidden = phase !== 'error';
-    if (phase === 'error') $('storage').textContent = detail;
-    else if (storageFailed) cacheError();
-    else
-      $('storage').textContent = voiceReady
-        ? 'Đã kiểm tra cả Nam và Nữ. Có thể nghe thử.'
-        : 'Lần đầu tải khoảng 176 MiB; tự lưu để dùng lại.';
-    controls();
+    localPhase=phase;localText=text;localDetail=detail;
+    if(phase!=='ready')samples=undefined;
+    refreshVoice();
   },
   status() {},
 });
 function synthesize(text, voice, rate = 1.1) {
   // Finish an in-flight inference before reusing its graph. An obsolete
   // preview or cue is discarded instead of terminating the shared worker.
+  if(voice==='GOOGLE')return Promise.resolve(null);
   return client
     .run({ action: 'tts', text, voice, rate }, new AbortController().signal)
     .then((r) => r.pcm);
 }
 const narration = createNarrator({
   synthesize,
-  speaker: () => voiceSelection,
+  speaker: selectedSpeaker,
   output: speaker,
   onSkip: () => state('Đọc chậm hơn video. Đã bỏ qua một câu đọc, vẫn giữ đầy đủ phụ đề.'),
   onError: (e) => state('Lỗi thuyết minh. ' + e.message, true),
@@ -153,6 +162,7 @@ const narration = createNarrator({
 function cancelPreview() {
   previewEpoch++;
   preview.stop();
+  googlePreview.stop();
   $('listen').querySelector('span').textContent = 'Nghe thử';
   $('listen').dataset.play = 'idle';
 }
@@ -167,10 +177,16 @@ async function listen() {
   $('listen').dataset.play = 'preparing';
   $('listen').querySelector('span').textContent = 'Hủy nghe thử';
   const task = (async () => {
+    const voice=selectedSpeaker();
+    if(voice==='GOOGLE'){
+      $('listen').dataset.play='playing';
+      $('listen').querySelector('span').textContent='Dừng nghe thử';
+      await googlePreview.play(text);
+      return;
+    }
     await preview.unlock();
-    if (turn !== previewEpoch) return;
-    const pcm =
-      text === samples?.phrase ? samples[voiceSelection] : await synthesize(text, voiceSelection, 1);
+    if(turn!==previewEpoch)return;
+    const pcm=text===samples?.phrase?samples[voice]:await synthesize(text,voice,1);
     if (turn !== previewEpoch) return;
     $('listen').dataset.play = 'playing';
     $('listen').querySelector('span').textContent = 'Dừng nghe thử';
@@ -192,7 +208,7 @@ function chooseVoice(id) {
   for (const b of document.querySelectorAll('[data-voice]'))
     b.setAttribute('aria-pressed', String(b.dataset.voice === id));
   savePrefs();
-  controls();
+  refreshVoice();
 }
 for (const b of document.querySelectorAll('[data-voice]'))
   b.onclick = () => chooseVoice(b.dataset.voice);
@@ -202,10 +218,10 @@ $('sample').onkeydown = (e) => {
 };
 $('reloadVoice').onclick = () => {
   state('Đang nạp lại hai giọng tiếng Việt…');
-  client.preload();
+  loadLocal();
 };
 window.addEventListener('online', () => {
-  if ($('voiceState').dataset.state === 'error') client.preload();
+  if ($('voiceState').dataset.state === 'error') loadLocal();
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && previewTask) cancelPreview();
@@ -234,6 +250,8 @@ function controls() {
   ])
     $(id).disabled = busy;
   $('consent').disabled = busy || (!remote && $('localSpeech').checked);
+  $('installEn').hidden = !remote && localStatus === 'available';
+  $('consentRow').hidden = !remote && localStatus === 'available';
   $('clear').disabled = $('import').disabled = busy || translationBusy;
   $('prepare').disabled = busy || !!preparePromise || !!translator;
   $('prepare').textContent = translator ? 'Bộ dịch đã sẵn sàng' : 'Chuẩn bị bộ dịch';
@@ -618,12 +636,11 @@ async function start(win = window, unlocking = null) {
         },
         { once: true },
       );
-    if (engine === 'chrome') {
+    if(engine==='chrome'){
       await validateChrome(local);
-      if (session !== s) return;
-      await startChrome(s);
-    } else await startDeepgram(s);
-    if (session !== s) return;
+      if(session!==s)return;
+    }
+    state('Đã nhận luồng tab. Đang khởi động nhận dạng…');
     player.setPlaybackRate(1);
     if (player.isMuted?.()) player.unMute();
     if (player.getVolume?.() === 0) player.setVolume(100);
@@ -631,7 +648,11 @@ async function start(win = window, unlocking = null) {
     s.lastEnd = s.anchor;
     s.playing = true;
     s.clock = { pos: s.anchor, wall: performance.now() };
+    const recognition=engine==='chrome'?startChrome(s):startDeepgram(s);
+    // Chrome needs live audio; start video before waiting for STT.
     player.playVideo();
+    await recognition;
+    if(session!==s)return;
     s.timer = setInterval(() => {
       if (session !== s || !s.playing) return;
       if (player.isMuted?.() || player.getVolume?.() === 0) {
@@ -674,8 +695,8 @@ function startChrome(s) {
     if (s.local) r.processLocally = true;
     let opened = false;
     const timeout = setTimeout(() => {
-      if (!opened) reject(Error('Chrome Speech khởi động quá lâu'));
-    }, 10000);
+      if (!opened) reject(Error('E501: Chrome Speech chưa khởi động sau 15 giây. Kiểm tra âm thanh tab hoặc quyền nhận dạng.'));
+    }, 15000);
     r.onstart = () => {
       opened = true;
       clearTimeout(timeout);
@@ -705,8 +726,8 @@ function startChrome(s) {
     };
     r.onerror = (e) => {
       clearTimeout(timeout);
-      if (!opened) reject(Error('Chrome Speech: ' + e.error));
-      else if (session === s) void stop('Chrome Speech: ' + e.error);
+      if (!opened) reject(Error('E502: Chrome Speech: ' + e.error));
+      else if (session === s) void stop('E502: Chrome Speech: ' + e.error);
     };
     r.onend = () => {
       clearTimeout(timeout);
@@ -959,7 +980,7 @@ function save(lang) {
 function savePrefs() {
   try {
     localStorage.setItem(
-      'bilavoice-ui-v2',
+      'bilavoice-ui-v3',
       JSON.stringify({
         voice: voiceSelection,
         original: $('original').checked,
@@ -973,7 +994,7 @@ function savePrefs() {
 function restorePrefs() {
   let raw;
   try {
-    raw = localStorage.getItem('bilavoice-ui-v2');
+    raw = localStorage.getItem('bilavoice-ui-v3');
   } catch {}
   const p = Q.preferences(raw);
   $('original').checked = p.original;
@@ -997,6 +1018,11 @@ async function quickStart() {
         state('Đang nạp video. Bấm Bắt đầu khi video sẵn sàng.');
         return;
       }
+    }
+    if($('engine').value==='chrome'&&localStatus==='downloadable'&&!$('consent').checked&&activation()&&R()?.install){
+      state('Đang chuẩn bị gói tiếng Anh trên máy…');
+      await R().install(enOpts);
+      await probeSTT();
     }
     if (!translator) {
       await prepare();
@@ -1066,7 +1092,10 @@ $('start').onclick = run(quickStart);
 $('stop').onclick = run(() => stop());
 $('installEn').onclick = run(installEn);
 restorePrefs();
-client.preload();
+globalThis.speechSynthesis?.addEventListener('voiceschanged',refreshVoice);
+setTimeout(()=>{voiceDiscoveryDone=true;refreshVoice();},1500);
+void probeSTT();
+warmTranslation();
 $('retry').onclick = run(() => {
   if (!translator) throw Error('Nạp bộ dịch trước');
   for (const c of cues) if (!c.vi && ['error', 'pending'].includes(c.status)) enqueue(c, false);

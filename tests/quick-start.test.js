@@ -4,5 +4,5 @@ test('remember only a supported local speaker and allowlisted settings',()=>{
   const p=Q.preferences('{"voice":"NM1","route":"remote","original":false,"consent":true,"voiceConsent":true,"token":"secret"}');
   a.deepEqual(p,{voice:'NM1',original:false,speak:true,localOnly:false,engine:'chrome'});
   for(const raw of ['bad','null','{}','{"voice":"unknown"}','{"profile":"old","route":"old"}'])
-    a.equal(Q.preferences(raw).voice,'NF');
+    a.equal(Q.preferences(raw).voice,'AUTO');
 });

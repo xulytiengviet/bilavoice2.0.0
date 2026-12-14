@@ -1,7 +1,9 @@
 import { createOutput } from './narration.mjs';
+import { createGoogleOutput } from './google-voice.mjs';
 
 // This window owns audio playback only. No second copy of the models.
 const output = createOutput();
+const google=createGoogleOutput();
 const button = document.getElementById('share');
 const message = document.getElementById('message');
 const title = document.getElementById('label');
@@ -32,14 +34,15 @@ window.bilaSpeaker = {
     };
   },
   play(pcm, text, voice) {
-    title.textContent = 'Đang đọc · ' + (voice === 'NM1' ? 'Nam' : 'Nữ');
+    title.textContent = 'Đang đọc · ' + (voice === 'GOOGLE' ? 'Google' : voice === 'NM1' ? 'Nam' : 'Nữ');
     message.textContent = text;
-    return output.play(pcm).finally(() => {
+    return (voice==='GOOGLE'?google.play(text,1.03):output.play(pcm)).finally(() => {
       title.textContent = 'Loa tiếng Việt';
     });
   },
   stop() {
     output.stop();
+    google.stop();
     title.textContent = 'Loa tiếng Việt';
     message.textContent = 'Đã dừng đọc.';
   },

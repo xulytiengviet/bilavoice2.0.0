@@ -592,3 +592,6 @@ footer a {
 .capture-steps { margin: 0; padding-left: 22px; font-size: 14px; }
 .capture-steps li + li { margin-top: 5px; }
 .output { gap: 10px; }
+
+.selector { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.selector [data-voice="AUTO"] { grid-column: 1/-1; }

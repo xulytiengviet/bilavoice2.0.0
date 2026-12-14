@@ -4,13 +4,17 @@
 
 Long Ngo phát triển. Mã ứng dụng theo MIT, kế thừa khâu thu âm tab, nhận dạng và xử lý PCM từ Saydi Live STT 1.1.0. **Mô hình và bộ chuyển âm V-TTS theo CC BY-NC 4.0, chỉ dùng phi thương mại.**
 
-## Nghe thử ngay trên máy
+## Google tự động (mặc định R3)
+
+Ưu tiên giọng Google vi/vi-VN do Web Speech API công bố; không dùng giọng khác chỉ vì cùng ngôn ngữ. Không giả định giới tính hay chất lượng neural. Giọng Google trực tuyến có thể gửi văn bản dịch tới dịch vụ đọc. Nếu không có giọng Google, tự dùng Nữ V-TTS; chọn Nam/Nữ để dùng nội bộ bất cứ lúc nào. Google có thể không xuất hiện trên mọi máy hoặc khi mất mạng. Nếu dịch vụ báo lỗi khi phát, chọn Nam/Nữ để tiếp tục. Chỉ tải mô hình V-TTS khi cần.
+
+## Nghe thử ngay trên máy (Nam/Nữ V-TTS)
 
 1. Mở trang qua HTTPS hoặc localhost. Lần đầu, trình duyệt tải khoảng 176 MiB cho cả hai giọng. Bạn có thể chọn giọng hoặc dán liên kết trong lúc nạp.
 2. Khi thấy **Hai giọng đã sẵn sàng**, chọn **Nữ** (NF) hoặc **Nam** (NM1) rồi bấm **Nghe thử**. Câu “Xin chào.” đã có sẵn. Bạn có thể thay bằng câu khác dài tối đa 180 ký tự UTF-16 và nhấn Enter. Nhấn Esc để dừng.
 3. Giọng được tổng hợp tại máy. Không cần tài khoản, khóa dịch vụ hay cài giọng vào hệ điều hành. Khi bộ nhớ đệm còn nguyên, có thể mở lại trang bằng cùng hồ sơ trình duyệt và nghe thử ngoại tuyến. Video YouTube vẫn cần mạng.
 
-Ứng dụng Live chỉ dùng V-TTS NF/NM1, không sử dụng Microsoft Neural, Azure, edge-tts hay Web Speech synthesis. Không có nguồn giọng thay thế tự động. Nếu Worker không phản hồi trong 180 giây (tính từ tiến độ gần nhất), ứng dụng báo lỗi và cho phép thử lại, không hiển thị trạng thái sẵn sàng giả.
+Ứng dụng Live dùng Google Vietnamese qua Web Speech API nếu có, hoặc V-TTS NF/NM1; không sử dụng Microsoft Neural, Azure hoặc edge-tts. Nếu Worker không phản hồi trong 180 giây (tính từ tiến độ gần nhất), ứng dụng báo lỗi và cho phép thử lại, không hiển thị trạng thái sẵn sàng giả.
 
 Cùng một Web Worker và bốn phiên ONNX phục vụ hai mã người nói. Khi mở trang, Worker tổng hợp thử cả hai giọng trong im lặng. Chỉ báo sẵn sàng khi hai tín hiệu PCM 24 kHz có mẫu hữu hạn, có âm lượng và khác nhau. Tín hiệu thử được chuyển thẳng sang tab để phát ngay lần đầu. Phép thử này không kiểm tra loa vật lý hay chất lượng dịch.
 

@@ -62,6 +62,7 @@ try {
     assert.equal(await page.locator('#voiceState').getAttribute('data-state'), 'ready');
     assert.deepEqual(await page.evaluate(() => window.probes), []);
   }
+  await page.addInitScript(() => { if (!localStorage.getItem('bilavoice-ui-v3')) localStorage.setItem('bilavoice-ui-v3', JSON.stringify({voice:'NF'})); });
   await page.goto(process.env.DEMO || 'http://127.0.0.1:8888/app/');
   await ready();
   assert.equal(connections.filter((x) => x.pathname.includes('/models/asr/')).length, 0);
@@ -70,7 +71,7 @@ try {
       .length,
     0,
   );
-  assert.equal(await page.locator('[data-voice]').count(), 2);
+  assert.equal(await page.locator('[data-voice]').count(), 3);
   await page.screenshot({ path: 'build/live.png' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: 'build/live-mobile.png', fullPage: true });
