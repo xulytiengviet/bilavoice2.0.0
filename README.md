@@ -10,3 +10,6 @@ See detailed limitations and ABI in the IR specification.
 
 ## Browser SDK 1.0
 [SDK demo and embed](https://xulytiengviet.github.io/bilavoice2.0.0/sdk/) · [API reference](sdk/README.md) · [Standalone bundle](sdk/v1/bilavoice.js). `npm run build:sdk` regenerates the bundle.
+
+## BilaVoice Live — YouTube EN → VI
+[Open app](https://xulytiengviet.github.io/bilavoice2.0.0/app/) · [Source & requirements](app/README.md). Tab audio with explicit permission, Chrome/Deepgram STT, Chrome Translator, Vietnamese voice popup, dual SRT copy/export.
