@@ -17,7 +17,7 @@ window.bilaSpeaker = {
     button.disabled = false;
     button.onclick = async () => {
       button.disabled = true;
-      message.textContent = share ? 'Đang chờ Chrome. Chọn Tab Chrome → BilaVoice Live, bật âm thanh tab.' : 'Đang bật loa…';
+      message.textContent = share ? 'Chọn tab video có âm thanh.' : 'Đang bật loa…';
       try {
         // Begin both operations in the gesture; do not begin STT until audio unlock succeeds.
         const unlocking = output.unlock();

@@ -36,6 +36,7 @@ let player = null,
   videoEpoch = 0;
 const state = (s, error = false) => {
   $('state').textContent = s;
+  $('state').hidden = !s;
   $('state').dataset.error = String(error);
 };
 const run = (fn) => async () => {
@@ -279,7 +280,7 @@ function openSpeaker() {
   if (voiceWindow && !voiceWindow.closed) {
     waiting = !session;
     controls();
-    state('Trong cửa sổ Loa tiếng Việt, bấm Chia sẻ lại và chọn Tab Chrome → BilaVoice Live.');
+    state('');
     voiceWindow.focus();
     return;
   }
@@ -287,13 +288,13 @@ function openSpeaker() {
   if (!voiceWindow) throw Error('Hãy cho phép cửa sổ bật lên để phát thuyết minh riêng.');
   waiting = true;
   controls();
-  state('Trong cửa sổ Loa tiếng Việt: chia sẻ Tab Chrome → BilaVoice Live và bật âm thanh tab.');
+  state('');
   popupPoll = setInterval(() => {
     if (voiceWindow?.closed) {
       closeSpeaker();
       if (session && !session.closing) void stop('Cửa sổ loa đã đóng. Bấm Bắt đầu để mở lại.');
       else {
-        if ($('state').dataset.error !== 'true') state('Đã đóng cửa sổ loa.');
+        if ($('state').dataset.error !== 'true') state('');
         controls();
       }
     }
@@ -320,7 +321,7 @@ window.addEventListener('message', (event) => {
         if (win !== voiceWindow || win.closed) throw Error('Phiên đã đóng.');
         outputReady = true;
         controls();
-        state('Đã bật thuyết minh.');
+        state('Đang thuyết minh.');
       }
     } catch (e) {
       outputReady = false;
@@ -405,7 +406,7 @@ function prepare({ warm = false } = {}) {
       t.destroy?.();
       throw e;
     }
-    state('Bộ dịch đã sẵn sàng.');
+    if ($('state').dataset.error !== 'true' && !videoLoading) state('');
     void pump();
     return true;
   })();
@@ -442,8 +443,7 @@ function loadPlayer({ automatic = false } = {}) {
   ready = false;
   videoLoading = true;
   videoEpoch++;
-  $('playerStatus').hidden = false;
-  $('playerStatus').textContent = 'Đang tải YouTube…';
+  state('Đang tải video…');
   if (player) {
     player.destroy();
     player = null;
@@ -460,7 +460,7 @@ function loadPlayer({ automatic = false } = {}) {
       loadingPlayer = false;
       videoLoading = false;
       script.remove();
-      $('playerStatus').textContent = 'Không tải được YouTube API';
+      state('Không tải được YouTube API.', true);
       controls();
     };
     document.head.append(script);
@@ -469,7 +469,7 @@ function loadPlayer({ automatic = false } = {}) {
   setTimeout(() => {
     if (epoch === videoEpoch && !ready && videoLoading) {
       videoLoading = false;
-      $('playerStatus').textContent = 'YouTube tải quá lâu. Bấm Mở video để thử lại.';
+      state('Video tải quá lâu. Bấm Mở video để thử lại.', true);
       controls();
     }
   }, 20000);
@@ -492,7 +492,7 @@ function makePlayer() {
         if (epoch !== videoEpoch) return;
         ready = true;
         videoLoading = false;
-        $('playerStatus').textContent = 'Video sẵn sàng.';
+        if ($('state').dataset.error !== 'true') state('');
         controls();
         warmTranslation();
         if ($('engine').value === 'chrome') void probeSTT();
@@ -501,8 +501,7 @@ function makePlayer() {
         if (epoch !== videoEpoch) return;
         ready = false;
         videoLoading = false;
-        $('playerStatus').textContent =
-          'YouTube không phát được video (mã ' + e.data + '). Có thể chủ video cấm nhúng.';
+        state('YouTube không phát được video (mã ' + e.data + ').', true);
         controls();
         if (session) void stop('YouTube lỗi');
       },
@@ -549,7 +548,7 @@ async function installEn() {
   if (a === 'unavailable') throw Error('Không có gói en-US');
   const ok = a === 'available' || (await cls.install(enOpts));
   await probeSTT();
-  state(ok ? 'Gói en-US sẵn sàng. Bấm Bắt đầu.' : 'Cài gói en-US thất bại.');
+  state(ok ? '' : 'Cài gói en-US thất bại.', !ok);
 }
 async function validateChrome(local) {
   const cls = R();
@@ -593,7 +592,7 @@ async function start(win = window, unlocking = null) {
   const silent = !$('original').checked;
   starting = true;
   controls();
-  state('Đang chờ Chrome chia sẻ âm thanh tab video…');
+  state('');
   let stream = null,
     s = null;
   try {
@@ -849,13 +848,13 @@ async function startDeepgram(s) {
   };
   await ctx.resume();
 }
-async function stop(message = 'Đã dừng.', abort = false) {
+async function stop(message = '', abort = false) {
   const s = session;
   if (!s) {
     if (waiting || voiceWindow) {
       closeSpeaker();
       controls();
-      state('Đã hủy.');
+      state('');
       return;
     }
     state('Bấm Hủy trong hộp chia sẻ của Chrome.');
@@ -893,7 +892,7 @@ async function stop(message = 'Đã dừng.', abort = false) {
   if (session === s) session = null;
   closeSpeaker();
   controls();
-  if (message) state(message);
+  state(message);
 }
 async function setOriginal(on) {
   const s = session;
@@ -1051,7 +1050,7 @@ async function quickStart() {
     }
 
     if (!activation()) {
-      state('Đã chuẩn bị xong. Bấm Bắt đầu để chia sẻ tab.');
+      state('Bấm Bắt đầu để tiếp tục.');
       return;
     }
     if ($('speak').checked) {

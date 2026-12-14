@@ -206,8 +206,10 @@ try {
   });
   await page.locator('#url').fill('https://youtu.be/dQw4w9WgXcQ');
   await page.waitForFunction(() =>
-    document.querySelector('#playerStatus').textContent.includes('sẵn sàng'),
+    !!document.querySelector('#video') && document.querySelector('#state').hidden,
   );
+  assert.equal(await page.locator('.capture-hint').count(), 0);
+  assert.equal(await page.locator('#state').isVisible(), false);
   await click('#viOnly');
   assert.equal(await page.locator('#original').isChecked(), false);
   const outputPromise = page.waitForEvent('popup');
