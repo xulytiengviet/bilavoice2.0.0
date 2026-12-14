@@ -12,7 +12,7 @@ def stage():
         shutil.rmtree(target)
     target.mkdir()
     names = [s for s in resources if not s.startswith("native/")]
-    names += ["index.html", "reading.html", "NOTICE.txt", "LICENSE", "resources.json",
+    names += ["index.html", "manifest.webmanifest", "reading.html", "NOTICE.txt", "LICENSE", "resources.json",
               "vendor/cvnss4_0_converter.v5.js", "assets/speech.css", "assets/g2p-runtime.mjs",
               "src/core.js", "src/audio.js", "src/speech-ir.js"]
     for folder in ("speech", "app", "sdk"):

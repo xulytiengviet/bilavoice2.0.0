@@ -17,7 +17,7 @@ function paint() {
     const x=i/n;
     const demo=.09+(.4+.38*Math.sin(i*.139))*(.56+.42*Math.cos(i*2.19))*Math.sin(Math.PI*x);
     const bar=peaks?Math.min(h-4,Math.max(4,peaks[i]*h*1.3)):h*demo;
-    ctx.fillStyle=peaks?(x<fraction?'#abffdd':'#57b6a1'):'#40746b';
+    ctx.fillStyle=peaks?(x<fraction?'#fcfdff':'#69c4ff'):'#567595';
     ctx.fillRect(x*canvas.width,(h-bar)/2,4.8,bar);
   }
   $('seek').value=Math.round(fraction*1000);

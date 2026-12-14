@@ -1,4 +1,4 @@
-BilaVoice 4.1 — Long Ngo. Original application code is MIT.
+BilaVoice 4.2 — Long Ngo. Original application code is MIT.
 CVNSS4.0 by Trần Tư Bình and Kiều Trường Lâm. The user-supplied converter
 retains its own terms. Redistribution rights are unconfirmed.
 B27-G2P data and reader: see licenses/B27-NOTICE and licenses/B27-LICENSE.

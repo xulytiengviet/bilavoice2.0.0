@@ -30,11 +30,46 @@ try {
   };
   await page.goto(process.env.DEMO||'http://127.0.0.1:8888/');
   await ready();
+  const voicesReady=async()=>{
+    await page.waitForFunction(()=>document.querySelector('#voiceState').dataset.state!=='loading');
+    assert.equal(await loc('#voiceState').getAttribute('data-state'),'ready');
+    assert.equal(await loc('#audio').getAttribute('src'),null,'preload must be silent');
+  };
+  assert.equal(await loc('#source').isEditable(),true);
+  // No user interaction or offline button before both voices are ready.
+  await voicesReady();
+  const warmed=await page.evaluate(async()=>{
+    const files=await (await fetch('./files.json')).json();
+    const cached=[];
+    for(const [path,entry] of Object.entries(files)) {
+      if(!path.startsWith('models/')) continue;
+      if(await caches.match(new URL('./_bv/'+entry.sha256,location.href))) cached.push(path);
+    }
+    return cached;
+  });
+  assert.equal(warmed.length,5);
+  assert.ok(warmed.every(path=>path.startsWith('models/tts/')));
+  console.log('Voice pack stored on startup, no ASR weights');
   await page.screenshot({path:'build/view.png'});
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:'build/mobile.png',fullPage:true});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
   await page.setViewportSize({width:1200,height:900});
+  await click('[data-voice="NM1"]');
+  await loc('#rate').press('ArrowRight');
+  await context.setOffline(true);
+  await page.reload();
+  await ready();
+  assert.equal(await loc('[data-voice="NM1"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await loc('#rate').inputValue(),'1.05');
+  await click('#resetRate');
+  await voicesReady();
+  await loc('#source').fill('Xin chào!');
+  await loc('#source').press('Control+Enter');
+  await ready();
+  assert.match(await field('#status'),/Đã tạo giọng nam/);
+  console.log('Offline TTS works without full offline download');
+  await context.setOffline(false);
   await page.waitForFunction(()=>!document.querySelector('#offline').disabled||document.querySelector('#network.error'));
   await click('#offline');
   await page.waitForFunction(()=>document.querySelector('#network.error')||document.querySelector('#offline').innerText.includes('Đã lưu'));
@@ -43,6 +78,7 @@ try {
   await context.setOffline(true);
   await page.reload();
   await ready();
+  await voicesReady();
   console.log('OFFLINE reload OK');
   const text='Xin chào, tôi yêu tiếng Việt.';
   await loc('#source').fill(text);

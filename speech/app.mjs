@@ -2,11 +2,12 @@ import {createEngine} from './ir.mjs';
 import {makeWav,recoverWav} from './wav.mjs';
 import {loadAudio,resetAudio,play,save} from './playback.mjs';
 import {offline} from './offline.mjs';
+import {createClient} from './client.mjs';
 
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const input=$('source');
-let engine,ir,decoded,voice='NF',kind='cqn',worker,busy=false,stopWork,recording,timer;
+let engine,ir,decoded,voice='NF',kind='cqn',busy=false,stopWork,recording,timer;
 let sources={};
 const pressed=(group,value)=>all('[data-'+group+']').forEach(b=>
   b.setAttribute('aria-pressed',String(b.dataset[group]===value)));
@@ -15,6 +16,33 @@ function status(message,error=false) {
   $('status').textContent=message;
   $('status').classList.toggle('error',error);
 }
+function voiceState(state,text,detail='') {
+  const pane=$('voiceState');
+  pane.dataset.state=state;
+  pane.title=detail;
+  $('voiceText').textContent=text;
+  $('voiceRetry').hidden=state!=='error';
+  $('voiceProgress').hidden=state!=='loading';
+}
+const client=createClient({storage:offline(),voiceState,status});
+$('voiceRetry').onclick=client.preload;
+window.addEventListener('online',()=>{
+  if($('voiceState').dataset.state==='error') client.preload();
+});
+client.preload();
+
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  const install=$('install');
+  install.hidden=false;
+  install.onclick=async()=>{
+    install.hidden=true;
+    try {await event.prompt();}
+    catch {status('Bạn có thể cài ứng dụng từ trình đơn Chrome.');}
+  };
+});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
+
 function show(view) {
   pressed('view',view);
   for(const id of ['listen','recover']) $(id).hidden=view!==id;
@@ -22,12 +50,14 @@ function show(view) {
 function lock(value) {
   busy=value;
   input.readOnly=busy||!engine;
-  for(const b of all('[data-kind],[data-voice],[data-view],#rate,#clear,#useText,#pickIR,#pickSound,#read,#readAloud,#record,#lookup')) {
+  for(const b of all('[data-kind],[data-voice],[data-view],#rate,#resetRate,#clear,#useText,#pickIR,#pickSound,#read,#readAloud,#record,#lookup')) {
     b.disabled=busy||!engine;
   }
   $('generate').disabled=busy||!decoded?.cqn.trim()||decoded.cqn.length>2400;
   $('saveIR').disabled=busy||!ir||!input.value;
   $('cancel').hidden=!busy||!stopWork;
+  $('generate').hidden=!$('cancel').hidden;
+  $('read').disabled=busy||!decoded?.cqn.trim();
 }
 function lookup() {
   const choices=engine.candidates($('phone').value.trim(),$('profile').value);
@@ -70,40 +100,27 @@ function refresh(text,mode=kind,reset=true) {
   $('warnings').textContent=warnings.join(' ');
   $('warnings').hidden=!warnings.length;
   if(decoded.cqn.length>2400) status('Đọc tối đa 2.400 ký tự Quốc ngữ. Tệp IR lưu tối đa 12.000 ký tự.',true);
-  else status('Âm thanh 24 kHz · Lần đầu cần tải mô hình về thiết bị.');
+  else status('Đọc trên thiết bị · WAV 24 kHz');
   lock(busy);
 }
 
 function infer(data) {
-  return new Promise((resolve,reject)=>{
-    worker??=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
-    const abort=message=>{
-      worker.terminate();
-      worker=undefined;
-      reject(Error(message));
-    };
-    stopWork=()=>abort('Đã dừng.');
-    lock(true);
-    worker.onerror=()=>abort('Không thể khởi động mô hình. Kiểm tra gói ngoại tuyến.');
-    worker.onmessage=({data:d})=>{
-      if(d.message) status(d.message);
-      else if(d.error) abort(d.error);
-      else resolve(d);
-    };
-    worker.postMessage(data,data.pcm?[data.pcm.buffer]:[]);
-  });
+  const controller=new AbortController();
+  stopWork=()=>controller.abort();
+  lock(true);
+  return client.run(data,controller.signal);
 }
 async function task(work) {
   if(busy) return;
   $('audio').pause();
   lock(true);
   try {await work();}
-  catch(e) {status(e.message,true);}
+  catch(e) {status(e.message,e.name!=='AbortError');}
   finally {stopWork=undefined;lock(false);}
 }
 function generate() {
   return task(async()=>{
-    status('Đang chuẩn bị giọng đọc…');
+    status('Đang tạo giọng đọc…');
     const {pcm}=await infer({action:'tts',text:decoded.cqn,voice,rate:Number($('rate').value)});
     stopWork=undefined;
     lock(true);
@@ -205,11 +222,31 @@ for(const b of all('[data-kind]')) b.onclick=()=>{
   catch(e) {status(e.message,true);}
 };
 for(const b of all('[data-voice]')) b.onclick=()=>{
+  if(voice===b.dataset.voice) return;
   voice=b.dataset.voice;
   pressed('voice',voice);
+  savePreferences();
   resetAudio();
 };
-$('rate').oninput=()=>{$('speed').value=Number($('rate').value).toLocaleString('vi')+'×';resetAudio();};
+// Only save controls. Never persist the user's text or audio.
+const settingsKey='BilaVoice:voice-settings:1';
+function savePreferences() {
+  try {localStorage.setItem(settingsKey,JSON.stringify([voice,$('rate').value]));} catch {}
+}
+function rateChanged() {
+  $('speed').value=Number($('rate').value).toLocaleString('vi')+'×';
+  resetAudio();
+}
+try {
+  const [id,rate]=JSON.parse(localStorage.getItem(settingsKey)||'[]');
+  if(['NF','NM1'].includes(id)) voice=id;
+  if(Number(rate)>=.75&&Number(rate)<=1.4) $('rate').value=rate;
+} catch {}
+pressed('voice',voice);
+rateChanged();
+$('rate').oninput=rateChanged;
+$('rate').onchange=savePreferences;
+$('resetRate').onclick=()=>{$('rate').value=1;rateChanged();savePreferences();};
 $('clear').onclick=()=>{refresh('');input.focus();};
 input.oninput=()=>{
   try {refresh(input.value);}
@@ -236,6 +273,19 @@ $('readAloud').onclick=async()=>{
   await generate();
   if(!$('wav').disabled) $('read').click();
 };
+document.addEventListener('keydown',event=>{
+  if(event.isComposing||event.repeat||event.altKey) return;
+  if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)) {
+    event.preventDefault();
+    const button=$('reader').hidden?$('generate'):$('readAloud');
+    if(!button.disabled) button.click();
+  } else if(event.key==='Escape') {
+    if(stopWork) stopWork();
+    else if(recording?.state==='recording') $('record').click();
+    else if(!$('reader').hidden) $('closeReader').click();
+    else $('audio').pause();
+  }
+});
 lock(true);
 try {
   const response=await fetch('./data/registry-v1.tsv');
@@ -244,5 +294,4 @@ try {
   refresh(input.value);
   lock(false);
   lookup();
-  offline().catch(()=>status('Chưa bật ngoại tuyến. Hãy kiểm tra quyền lưu trữ.',true));
 } catch(e) {status('Không nạp được dữ liệu. Hãy mở qua HTTPS hoặc localhost. '+e.message,true);}

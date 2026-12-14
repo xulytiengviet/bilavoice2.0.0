@@ -5,16 +5,20 @@ let synth,recognizer;
 const note=message=>postMessage({message});
 
 async function initVoice() {
-  note('Đang nạp hai giọng tiếng Việt…');
+  note('Đang mở hai giọng…');
   const ort=await import('../runtime/ort.wasm.min.mjs');
   ort.env.wasm.numThreads=1;
   ort.env.wasm.wasmPaths=runtime;
   const g2p=await import('../runtime/vi.mjs');
-  return createSynth(ort,g2p,async name=>{
+  const render=await createSynth(ort,g2p,async name=>{
     const response=await fetch(new URL('models/tts/'+name,root));
     if(!response.ok) throw Error('Chưa có tệp '+name);
     return new Uint8Array(await response.arrayBuffer());
-  });
+  },(i,n)=>note('Đang mở mô hình · '+i+'/'+n));
+  // Both speaker IDs use the same four sessions. Run one short, silent pass to warm WASM.
+  note('Đang khởi động bộ đọc…');
+  await render('a','NF');
+  return render;
 }
 
 async function initRecognition() {
@@ -30,8 +34,11 @@ async function initRecognition() {
 }
 self.onmessage=async({data})=>{
   try {
-    if(data.action==='tts') {
+    if(data.action==='prepare') {
       synth??=await initVoice();
+      postMessage({ready:true});
+    } else if(data.action==='tts') {
+      if(!synth) throw Error('Chưa chuẩn bị giọng đọc.');
       const pcm=await synth(data.text,data.voice,data.rate,(i,n)=>note('Đang tạo giọng · '+i+'/'+n));
       postMessage({pcm},[pcm.buffer]);
     } else if(data.action==='asr') {

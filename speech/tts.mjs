@@ -20,15 +20,22 @@ function phrases(text) {
   if(!chunks.length) throw Error('Cần ít nhất một từ hoặc chữ số để đọc.');
   return chunks;
 }
-export async function createSynth(ort,g2p,read) {
+export async function createSynth(ort,g2p,read,progress=()=>{}) {
   const config=JSON.parse(new TextDecoder().decode(await read('tts_config.json')));
   if(config.sample_rate!==24000 || config.speakers.NF!==0 || config.speakers.NM1!==2)
     throw Error('Cấu hình giọng không tương thích.');
   const sessions={};
-  for(const name of ['text_encoder','duration_predictor','flow','decoder']) {
-    sessions[name]=await ort.InferenceSession.create(await read(name+'.onnx'),{
-      executionProviders:['wasm'],graphOptimizationLevel:'all'
-    });
+  // Overlap the next download with initialization, keeping at most two graphs in flight.
+  const names=['text_encoder','duration_predictor','flow','decoder'];
+  let bytes=await read(names[0]+'.onnx');
+  for(const [i,name] of names.entries()) {
+    progress(i+1,names.length);
+    const [session,next]=await Promise.all([
+      ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'}),
+      names[i+1] ? read(names[i+1]+'.onnx') : null
+    ]);
+    sessions[name]=session;
+    bytes=next;
   }
   const ints=(a,dims)=>new ort.Tensor('int64',BigInt64Array.from(a,BigInt),dims);
   const floats=(c,n,fill=0)=>new ort.Tensor('float32',new Float32Array(c*n).fill(fill),[1,c,n]);

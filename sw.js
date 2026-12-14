@@ -11,17 +11,40 @@ async function files() {
   }
   return manifest;
 }
-async function verified(path,spec) {
+async function download(path,spec) {
   const res=await fetch(url(path),{cache:'no-cache'});
   if(!res.ok) throw Error(path+' · HTTP '+res.status);
   const body=await res.arrayBuffer();
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',body));
   const hex=Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('');
   if(hex!==spec.sha256||body.byteLength!==spec.size) throw Error('Sai SHA-256 · '+path);
-  return new Response(body,{headers:{
+  return ()=>new Response(body,{headers:{
     'Content-Type':res.headers.get('Content-Type')||'application/octet-stream',
     'Content-Length':String(body.byteLength)
   }});
+}
+// Voice startup, the offline button and other tabs can request the same graph.
+const pending=new Map();
+function voiceFile(path) {
+  return path.startsWith('models/tts/')||path==='runtime/vi.mjs'||
+    path==='runtime/ort.wasm.min.mjs'||/^runtime\/ort-wasm-simd-threaded\.(wasm|mjs)$/.test(path);
+}
+async function ensure(cache,path,spec) {
+  const k=key(spec);
+  if(!pending.has(k)) {
+    const job=(async()=>{
+      if(await cache.match(k)) return;
+      const makeResponse=await download(path,spec);
+      try {await cache.put(k,makeResponse());}
+      catch(error) {
+        if(error.name!=='QuotaExceededError') throw error;
+        for(const client of await self.clients.matchAll()) client.postMessage({type:'voice-storage-error'});
+        return makeResponse;
+      }
+    })();
+    pending.set(k,job.finally(()=>pending.delete(k)));
+  }
+  return pending.get(k);
 }
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const meta=await caches.open(version), cache=await caches.open(bucket);
@@ -30,7 +53,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   await meta.put(url('files.json'),response);
   const entries=Object.entries(await files());
   await Promise.all(entries.filter(([p])=>!(/^(models|runtime|app)\//.test(p))).map(async([path,spec])=>{
-    if(!await cache.match(key(spec))) await cache.put(key(spec),await verified(path,spec));
+    if(!await cache.match(key(spec))) await cache.put(key(spec),(await download(path,spec))());
   }));
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -53,7 +76,16 @@ self.addEventListener('fetch',event=>{
     const list=await files();
     if(!Object.hasOwn(list,path)) return fetch(req);
     const spec=list[path];
-    return await (await caches.open(bucket)).match(key(spec)) || verified(path,spec);
+    const cache=await caches.open(bucket);
+    const hit=await cache.match(key(spec));
+    if(hit) return hit;
+    if(voiceFile(path)) {
+      const memory=await ensure(cache,path,spec);
+      if(memory) return memory();
+      const stored=await cache.match(key(spec));
+      if(stored) return stored;
+    }
+    return (await download(path,spec))();
   })());
 });
 self.addEventListener('message',event=>{
@@ -68,7 +100,7 @@ self.addEventListener('message',event=>{
       const k=key(entry);
       if(!await cache.match(k)) {
         if(event.data==='status') continue;
-        await cache.put(k,await verified(path,entry));
+        if(await ensure(cache,path,entry)) throw Error('Không đủ bộ nhớ để lưu ngoại tuyến.');
       }
       done+=entry.size;
       if(event.data==='download') port.postMessage({done,total});

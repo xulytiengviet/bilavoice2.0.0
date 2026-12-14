@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f5f7f6">
+  <meta name="theme-color" content="#edf2f8">
   <title>BilaVoice · Giọng đọc tiếng Việt</title>
   <link rel="stylesheet" href="./speech/style.css">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./speech/mark.svg">
   <script src="./vendor/cvnss4_0_converter.v5.js"></script>
   <script type="module" src="./speech/app.mjs"></script>
@@ -17,19 +18,20 @@
   <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
   <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></symbol>
   <symbol id="undo" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v5l3 2"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 1 8M4 3v6h6"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4q0-1 1-1h11q1 0 1 1v1"/></symbol>
 </svg>
 <div id="studio">
 <header><div class="wrap bar">
-  <div class="brand"><img src="./speech/mark.svg" width="36" height="36" alt="">BilaVoice <small>4.1</small></div>
+  <div class="brand"><img src="./speech/mark.svg" width="31" height="31" alt="">BilaVoice <small>4.2</small><h1>Giọng đọc tiếng Việt</h1></div>
   <nav><a href="./sdk/">SDK</a><a href="./app/">Phiên dịch YouTube</a><a href="https://github.com/xulytiengviet/bilavoice2.0.0#readme">Hướng dẫn</a>
     <button id="offline" class="outline" disabled><svg><use href="#down"/></svg><span>Tải bản ngoại tuyến</span></button>
   </nav>
 </div></header>
 <main class="wrap">
-  <div class="intro"><h1>Giọng đọc tiếng Việt</h1><span class="local"><i></i>Xử lý trên thiết bị</span></div>
   <div id="network" role="status" hidden></div>
-  <div class="tabs" aria-label="Công cụ">
+  <div class="tabs" role="group" aria-label="Công cụ">
     <button data-view="write" aria-pressed="true"><svg><use href="#sound"/></svg>Tạo giọng đọc</button>
     <button data-view="listen" aria-pressed="false"><svg><use href="#mic"/></svg>Chép lời</button>
     <button data-view="recover" aria-pressed="false"><svg><use href="#undo"/></svg>Khôi phục</button>
@@ -49,13 +51,13 @@
     <input id="fileIR" type="file" accept=".wav,.json" hidden>
   </section>
   <div class="desk">
-    <section class="card editor">
+    <section class="card editor" aria-label="Soạn văn bản">
       <div class="row">
-        <div class="modes" aria-label="Hệ chữ nhập">
+        <div class="modes" role="group" aria-label="Hệ chữ nhập">
           <button data-kind="cqn" aria-pressed="true">Quốc ngữ</button>
           <button data-kind="cvnss" aria-pressed="false">CVNSS4.0</button>
         </div>
-        <button class="link" id="clear">Xóa</button>
+        <button class="link" id="clear"><svg><use href="#trash"/></svg>Xóa</button>
       </div>
       <textarea id="source" aria-label="Văn bản nguồn" maxlength="12000" placeholder="Nhập hoặc dán văn bản tại đây…" spellcheck="false">Hà Nội vào thu, nắng nhẹ trên từng mái nhà. Trên con phố nhỏ, tiếng rao buổi sáng hòa cùng tiếng chim.</textarea>
       <div class="row editorFoot">
@@ -63,18 +65,25 @@
       </div>
     </section>
     <section class="card controls">
-      <h2>Giọng đọc</h2>
-      <div class="voices">
-        <button data-voice="NF" aria-pressed="true"><span>♀</span>Nữ <i></i></button>
-        <button data-voice="NM1" aria-pressed="false"><span>♂</span>Nam <i></i></button>
+      <div class="row"><h2>Giọng đọc</h2><span class="dialect">Tiếng Việt · Miền Bắc</span></div>
+      <div class="voices" role="group" aria-label="Giọng đọc">
+        <button data-voice="NF" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5.5"/><path d="M12 13.5V22M8.5 18h7"/></svg>Nữ<i></i></button>
+        <button data-voice="NM1" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="9.5" cy="14.5" r="6.5"/><path d="M14 10l7-7m-7 0h7v7"/></svg>Nam<i></i></button>
       </div>
-      <div class="row speed"><label for="rate">Tốc độ</label><output for="rate" id="speed">1×</output></div>
+      <div class="row speed"><label for="rate">Tốc độ đọc</label><output for="rate" id="speed">1×</output>
+        <button id="resetRate" class="link" title="Đặt lại tốc độ" aria-label="Đặt lại tốc độ"><svg><use href="#reset"/></svg></button></div>
       <input type="range" min="0.75" max="1.4" step="0.05" value="1" id="rate">
-      <button class="primary" id="generate" disabled><svg><use href="#sound"/></svg>Tạo giọng đọc</button>
-      <small>V-TTS · Giọng miền Bắc · Phi thương mại</small>
+      <div id="voiceState" data-state="loading">
+        <i aria-hidden="true"></i><span id="voiceText" role="status">Đang chuẩn bị hai giọng…</span>
+        <progress id="voiceProgress" aria-label="Chuẩn bị giọng"></progress>
+        <button id="voiceRetry" class="link" hidden>Thử lại</button>
+      </div>
+      <button class="primary" id="generate" aria-keyshortcuts="Control+Enter" disabled><svg><use href="#sound"/></svg>Tạo giọng đọc <kbd>Ctrl + Enter</kbd></button>
+      <button id="cancel" aria-keyshortcuts="Escape" hidden>Dừng <kbd>Esc</kbd></button>
+      <small>V-TTS · Chỉ dùng phi thương mại</small>
     </section>
   </div>
-  <div class="row state"><span id="status" role="status">Đang nạp bảng âm vị…</span><button id="cancel" hidden>Dừng</button></div>
+
   <section class="player" aria-label="Bản ghi">
     <button id="play" aria-label="Phát âm thanh" disabled><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
     <div class="wave"><canvas height="96" width="1500" id="wave"></canvas>
@@ -83,7 +92,8 @@
     <button class="outline" id="wav" disabled><svg><use href="#down"/></svg>Tải WAV</button>
     <audio id="audio" preload="metadata"></audio>
   </section>
-  <div class="splitTitle"><h2>Chuyển đổi văn bản và âm vị</h2>
+  <div class="row state"><span id="status" role="status">Đang nạp bảng âm vị…</span><span>PCM 16-bit · Mono</span></div>
+  <div class="splitTitle"><h2>Văn bản và âm vị</h2>
     <button id="saveIR" class="link" disabled><svg><use href="#down"/></svg>Tải IR</button>
   </div>
   <section class="card inspect">
@@ -100,9 +110,9 @@
       </div><p id="choices"></p>
     </details>
   </section>
-  <p class="privacy">WAV chứa văn bản có thể khôi phục. Chỉ chia sẻ tệp khi bạn muốn người nhận đọc được nội dung gốc.</p>
+  <p class="privacy">Tệp WAV chứa văn bản gốc có thể khôi phục. Hãy kiểm tra nội dung trước khi chia sẻ.</p>
 </main>
-<footer class="wrap"><span>© 2026 Long Ngo · Mã ứng dụng MIT</span><a href="./sdk/">SDK</a><a href="./app/">YouTube</a><a href="./NOTICE.txt">Giấy phép</a><a href="https://github.com/xulytiengviet/Server">Server API</a></footer>
+<footer class="wrap"><button class="outline" id="install" hidden>Cài ứng dụng</button><span>© 2026 Long Ngo · Mã ứng dụng MIT</span><a href="./sdk/">SDK</a><a href="./app/">YouTube</a><a href="./NOTICE.txt">Giấy phép</a><a href="https://github.com/xulytiengviet/Server">Server API</a></footer>
 </div>
 <section id="reader" hidden>
   <nav><button class="outline" id="closeReader">← Quay lại</button><button class="primary" id="readAloud">Đọc bằng BilaVoice</button></nav>

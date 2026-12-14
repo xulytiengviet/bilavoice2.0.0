@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "BilaVoice · Giọng đọc tiếng Việt",
+  "short_name": "BilaVoice",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#edf2f8",
+  "background_color": "#edf2f8",
+  "icons": [
+    { "src": "speech/mark.svg", "type": "image/svg+xml", "sizes": "192x192 512x512 any" }
+  ]
+}
