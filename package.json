@@ -1,17 +1,18 @@
 {
   "name": "bilavoice2",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
-  "description": "BilaVoice Voice-CVNSS4.0 experimental GitHub Pages laboratory",
+  "description": "Vietnamese neural TTS and ASR, reversible B27 speech IR and C++17",
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "check": "node --check assets/app.js && node --check src/voice-bridge.js && npm run check:sdk",
-    "start": "python -m http.server 8000",
+    "test": "node --test tests/*.test.js tests/*.test.mjs",
+    "check": "node --check speech/app.mjs && node --check speech/worker.mjs && node --check sw.js && npm run check:sdk",
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1 -d site",
     "build:sdk": "node scripts/build-sdk.cjs",
-    "check:sdk": "node scripts/build-sdk.cjs --check && node --check sdk/v1/bilavoice.js && node --check sdk/demo.js"
+    "check:sdk": "node scripts/build-sdk.cjs --check && node --check sdk/v1/bilavoice.js && node --check sdk/demo.js",
+    "build": "python3 tools/site.py"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }

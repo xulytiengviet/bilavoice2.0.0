@@ -1,0 +1,152 @@
+{
+  "data/registry-v1.tsv": {
+    "sha256": "ef9b4539bcb4a669a5a7c530757f45d6adc064b15ac659761e99aa4f737f1ae4",
+    "size": 776269,
+    "url": "https://raw.githubusercontent.com/xulytiengviet/B27-G2P/41c727e6f26df0cf50de259ace1e0553fe2646f5/data/registry-v1.tsv"
+  },
+  "licenses/Apache-2.0.txt": {
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "size": 11357,
+    "url": "https://raw.githubusercontent.com/xulytiengviet/B27-G2P/41c727e6f26df0cf50de259ace1e0553fe2646f5/licenses/Apache-2.0.txt"
+  },
+  "licenses/B27-LICENSE": {
+    "sha256": "cb74c45eb6ef64376b9bc091ee8148826d738571ea73656c2047919f8c511ad5",
+    "size": 1087,
+    "url": "https://raw.githubusercontent.com/xulytiengviet/B27-G2P/41c727e6f26df0cf50de259ace1e0553fe2646f5/LICENSE"
+  },
+  "licenses/B27-NOTICE": {
+    "sha256": "bb1763b1ef71ca3ab7b8398f58fac74c1601c1837600fbb27005c440f99ed03b",
+    "size": 1402,
+    "url": "https://raw.githubusercontent.com/xulytiengviet/B27-G2P/41c727e6f26df0cf50de259ace1e0553fe2646f5/NOTICE"
+  },
+  "licenses/ONNX-Runtime.txt": {
+    "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+    "size": 1073,
+    "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/LICENSE"
+  },
+  "licenses/V-TTS.txt": {
+    "sha256": "7608833683d6fd30a5f82c9720f4e0adbacc8baa671d4af70968c114f02d1717",
+    "size": 693,
+    "url": "https://raw.githubusercontent.com/tronghieuit/v-tts/e22eef3267869375e40a096b376cde94aa41e610/LICENSE"
+  },
+  "licenses/Whisper.txt": {
+    "sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d",
+    "size": 1063,
+    "url": "https://raw.githubusercontent.com/openai/whisper/v20250625/LICENSE"
+  },
+  "licenses/ipa-dict-MIT.txt": {
+    "sha256": "2c6a7e4c71f834a8fc0114fa4f65ca85e80bc4b4dc7ed08746963a09a7b0d177",
+    "size": 1073,
+    "url": "https://raw.githubusercontent.com/xulytiengviet/B27-G2P/41c727e6f26df0cf50de259ace1e0553fe2646f5/licenses/ipa-dict-MIT.txt"
+  },
+  "models/asr/config.json": {
+    "sha256": "ee3796d7481c76d076aa4880b970337a90f384fa357ef5312850715f0efa9482",
+    "size": 2245,
+    "url": "https://huggingface.co/huuquyet/PhoWhisper-tiny/resolve/6d19be0aa195a75bb9c06f7fa4cb5672e25a9164/config.json"
+  },
+  "models/asr/generation_config.json": {
+    "sha256": "9beaaa4d858316a91af284ec730e760437a3ab7f15b0cfd590a354bb32de0028",
+    "size": 3772,
+    "url": "https://huggingface.co/huuquyet/PhoWhisper-tiny/resolve/6d19be0aa195a75bb9c06f7fa4cb5672e25a9164/generation_config.json"
+  },
+  "models/asr/onnx/decoder_model_merged_quantized.onnx": {
+    "sha256": "820865ac5e5162fcdffc44692dc1f50af6f29a1421391add0227db3497698404",
+    "size": 30667374,
+    "url": "https://huggingface.co/huuquyet/PhoWhisper-tiny/resolve/6d19be0aa195a75bb9c06f7fa4cb5672e25a9164/onnx/decoder_model_merged_quantized.onnx"
+  },
+  "models/asr/onnx/encoder_model_quantized.onnx": {
+    "sha256": "be02c3f8344b79dae6adcaf2088fb061b0f63bf22250b8519b2fac47f2484a1a",
+    "size": 10113250,
+    "url": "https://huggingface.co/huuquyet/PhoWhisper-tiny/resolve/6d19be0aa195a75bb9c06f7fa4cb5672e25a9164/onnx/encoder_model_quantized.onnx"
+  },
+  "models/asr/preprocessor_config.json": {
+    "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+    "size": 339,
+    "url": "https://huggingface.co/huuquyet/PhoWhisper-tiny/resolve/6d19be0aa195a75bb9c06f7fa4cb5672e25a9164/preprocessor_config.json"
+  },
+  "models/asr/tokenizer.json": {
+    "sha256": "d2fd2dd3f11a2ae4b21f27f57b9a174f7b12753f0872e334aef5921b762a8e7e",
+    "size": 2481202,
+    "url": "https://huggingface.co/huuquyet/PhoWhisper-tiny/resolve/6d19be0aa195a75bb9c06f7fa4cb5672e25a9164/tokenizer.json"
+  },
+  "models/asr/tokenizer_config.json": {
+    "sha256": "0a72dd649b32420ccfde3b9391a155f9deba17d014f689c668a3622c7e2a885b",
+    "size": 283277,
+    "url": "https://huggingface.co/huuquyet/PhoWhisper-tiny/resolve/6d19be0aa195a75bb9c06f7fa4cb5672e25a9164/tokenizer_config.json"
+  },
+  "models/tts/decoder.onnx": {
+    "sha256": "2b24b15f3527c62b2a5c668a5a5a25573bb958df14ef6a00c9ba2dce65346a9f",
+    "size": 59709069,
+    "url": "https://raw.githubusercontent.com/tronghieuit/v-tts/e22eef3267869375e40a096b376cde94aa41e610/deployments/android/app/src/main/assets/decoder.onnx"
+  },
+  "models/tts/duration_predictor.onnx": {
+    "sha256": "6f8a237b21f7e62f0b559022f5097617855b579e57977618f0169cc80dba444d",
+    "size": 2174994,
+    "url": "https://raw.githubusercontent.com/tronghieuit/v-tts/e22eef3267869375e40a096b376cde94aa41e610/deployments/android/app/src/main/assets/duration_predictor.onnx"
+  },
+  "models/tts/flow.onnx": {
+    "sha256": "fcfbe0b7ead1ecf59911d01a0227e9122ecac2a543753b85beab3fbe7af1eec3",
+    "size": 82786604,
+    "url": "https://raw.githubusercontent.com/tronghieuit/v-tts/e22eef3267869375e40a096b376cde94aa41e610/deployments/android/app/src/main/assets/flow.onnx"
+  },
+  "models/tts/text_encoder.onnx": {
+    "sha256": "d5485251d2c5ab35cf668a3bba1301f658a9d392ab8a1c849d24c869a3c29979",
+    "size": 28083469,
+    "url": "https://raw.githubusercontent.com/tronghieuit/v-tts/e22eef3267869375e40a096b376cde94aa41e610/deployments/android/app/src/main/assets/text_encoder.onnx"
+  },
+  "models/tts/tts_config.json": {
+    "sha256": "e78344bc5b5a97366880362d57718226ba6a5a4a6c4ccfaf61e19277c5a7cc79",
+    "size": 9501,
+    "url": "https://raw.githubusercontent.com/tronghieuit/v-tts/e22eef3267869375e40a096b376cde94aa41e610/deployments/android/app/src/main/assets/tts_config.json"
+  },
+  "native/json.hpp": {
+    "sha256": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6",
+    "size": 919975,
+    "url": "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp"
+  },
+  "native/picosha2.h": {
+    "sha256": "b13c180161ffac8d0adc81e033e493c409457c4d1258ab9781ac80579ba3bdd8",
+    "size": 13422,
+    "url": "https://raw.githubusercontent.com/okdshin/PicoSHA2/v1.0.1/picosha2.h"
+  },
+  "runtime/g2p.js": {
+    "sha256": "b568cc804e1f9d03a242cff869a71bcab2e662cbdd020190793c6eb3e861e63b",
+    "size": 20538,
+    "url": "https://raw.githubusercontent.com/tronghieuit/v-tts/e22eef3267869375e40a096b376cde94aa41e610/deployments/web/vietnamese_g2p.js"
+  },
+  "runtime/ort-wasm-simd-threaded.jsep.mjs": {
+    "sha256": "08fb86ec433c78bfb032c5d84a68b8e8e5a8d81268fa39e24314179a5767a5b9",
+    "size": 44484,
+    "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs"
+  },
+  "runtime/ort-wasm-simd-threaded.jsep.wasm": {
+    "sha256": "c46655e8a94afc45338d4cb2b840475f88e5012d524509916e505079c00bfa39",
+    "size": 21596019,
+    "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+  },
+  "runtime/ort-wasm-simd-threaded.mjs": {
+    "sha256": "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8",
+    "size": 20856,
+    "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.mjs"
+  },
+  "runtime/ort-wasm-simd-threaded.wasm": {
+    "sha256": "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4",
+    "size": 11210254,
+    "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.wasm"
+  },
+  "runtime/ort.wasm.min.mjs": {
+    "sha256": "6ef726f355b791129f7ddf3f62e7877a16b9b777abe87004b8ab306e6b9cf265",
+    "size": 48259,
+    "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.mjs"
+  },
+  "runtime/transformers.min.js": {
+    "sha256": "aa5002b70e789798da263f5f99c62bd3e8fcd0c119258a493c40c180648365fa",
+    "size": 888173,
+    "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js"
+  },
+  "speech/registry.mjs": {
+    "sha256": "076ea02ff2ee20c6b47b6f74169690b57411646711a1ae123e20cc3400ff0146",
+    "size": 2268,
+    "url": "https://raw.githubusercontent.com/xulytiengviet/B27-G2P/41c727e6f26df0cf50de259ace1e0553fe2646f5/assets/registry.mjs"
+  }
+}

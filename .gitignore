@@ -5,3 +5,15 @@ __pycache__/
 *.wav
 *.mp3
 .DS_Store
+
+/models/
+/runtime/
+/licenses/
+/data/
+/speech/registry.mjs
+/native/*.hxx
+/native/json.hpp
+/native/picosha2.h
+/site/
+/build/
+/node_modules

@@ -10,3 +10,18 @@ if(EMSCRIPTEN)
  target_compile_features(bila_ir_wasm PRIVATE cxx_std_17)
  target_link_options(bila_ir_wasm PRIVATE --no-entry "-sSTANDALONE_WASM=1" "-sEXPORTED_FUNCTIONS=['_bv_pack','_bv_unpack','_bv_trits','_malloc','_free']")
 endif()
+
+# Fetch pinned JSON and SHA-256 headers with python tools/prepare.py --core.
+if(NOT EMSCRIPTEN AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/json.hpp")
+  add_executable(bilavoice bilavoice.cpp)
+  target_compile_features(bilavoice PRIVATE cxx_std_17)
+  set(BITNET_ROOT "" CACHE PATH "Microsoft BitNet checkout (with llama.cpp submodule)")
+  set(BITNET_LIB "" CACHE FILEPATH "Built llama library")
+  if(BITNET_ROOT AND BITNET_LIB)
+    target_compile_definitions(bilavoice PRIVATE BILA_BITNET)
+    target_include_directories(bilavoice PRIVATE
+      "${BITNET_ROOT}/3rdparty/llama.cpp/include"
+      "${BITNET_ROOT}/3rdparty/llama.cpp/ggml/include")
+    target_link_libraries(bilavoice PRIVATE "${BITNET_LIB}")
+  endif()
+endif()

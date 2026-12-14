@@ -1,47 +1,58 @@
-name: BilaVoice | Validate and Deploy to GitHub Pages
+name: BilaVoice tests and Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify CVNSS Unicode Base27 bridge and deterministic 27-FSK
-        run: npm test
-      - name: Check frontend JS syntax
-        run: npm run check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check Python cloud and local API syntax
-        run: python -m compileall -q server
+      - run: python tools/site.py
+      - run: npm run check
+      - name: C++17, B27 full table, IR, WAV and SDK
+        run: |
+          cmake -S native -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+          BILA_NATIVE=./build/bilavoice npm test
+      - name: Chrome offline TTS, ASR and native WAV recovery
+        run: |
+          npm install --no-save --ignore-scripts --no-audit playwright-core@1.66.0
+          python -m http.server 8888 --bind 127.0.0.1 -d site >/tmp/voice-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          CHROME_PATH="$(command -v google-chrome)" node tests/chrome.mjs
+          for voice in NF NM1; do
+            test "$(build/bilavoice data/registry-v1.tsv restore build/$voice.wav)" = 'Xin chào, tôi yêu tiếng Việt.'
+          done
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: site
   deploy:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload static application
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy Pages
+      - uses: actions/deploy-pages@v4
         id: deployment
-        uses: actions/deploy-pages@v4

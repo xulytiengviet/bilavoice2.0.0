@@ -1,15 +1,44 @@
-# BilaVoice 4.0 — Reversible Vietnamese Speech Core
+# BilaVoice 4.1 · Giọng đọc tiếng Việt
 
-Long Ngo · MIT · 2026
+[Demo trên Chrome](https://xulytiengviet.github.io/bilavoice2.0.0/) · [Đặc tả IR và ngoại lệ](docs/SPEECH-IR.md) · [C++17](native/bilavoice.cpp) · [Server](https://github.com/xulytiengviet/Server)
 
-[Demo Chrome online/offline](https://xulytiengviet.github.io/bilavoice2.0.0/) · [IR specification](docs/SPEECH-IR.md) · [Native C++](native/) · [Server](https://github.com/xulytiengviet/Server)
+Long Ngo phát triển. Mã ứng dụng MIT. **Gói giọng V-TTS chỉ dùng phi thương mại** theo CC BY-NC 4.0. Xem [ghi công và điều kiện riêng](NOTICE.txt).
 
-Focused TTS/STT/ASR, CVNSS4.0 and lossless source transport. Run `npm test`. For native `cmake -S native -B build && cmake --build build`. Actual phonemes are optional upstream Bila-G2P WASM; two voices must be configured on device. Data WAV is not natural speech. Offline cache requires initial HTTPS access; ASR/TTS requires installed Vietnamese support. Legacy lab remains in Git history and source for compatibility; not loaded by the new UI.
+## Dùng trên Chrome
 
-See detailed limitations and ABI in the IR specification.
+1. Nhập Quốc ngữ hoặc chuyển sang CVNSS4.0 rồi dán mã. Bấm một âm vị B27 để xem mọi cách viết đã biết. Mục cam chưa có âm vị được phê duyệt.
+2. Chọn **Nữ** (NF) hoặc **Nam** (NM1), chỉnh tốc độ, bấm **Tạo giọng đọc**. Hai giọng miền Bắc dùng cùng mô hình V-TTS, hai mã người nói riêng. Âm thanh là WAV PCM 16 bit, 24 kHz, một kênh. Mỗi lượt đọc tối đa 2.400 đơn vị UTF-16 sau khi đổi về Quốc ngữ.
+3. **Tải WAV** lưu cả giọng và IR. **Tải IR** chỉ lưu dữ liệu khôi phục, tối đa 12.000 đơn vị UTF-16. Dùng **Khôi phục** rồi **Tải TXT gốc** để giữ cả chữ hoa, dấu tổ hợp và kiểu xuống dòng có trong IR. Ô nhập HTML chuẩn hóa xuống dòng thành LF khi gõ hoặc dán.
+4. **Chép lời** dùng PhoWhisper-tiny tiếng Việt trực tiếp trên máy. Ghi micro tối đa 60 giây hoặc mở tệp âm thanh tối đa 5 phút và 32 MiB. Đọc lại bản chép trước khi dùng.
+5. Bấm **Tải bản ngoại tuyến** khi có Internet. Đợi báo đã lưu khoảng 240 MiB, rồi mở lại đúng địa chỉ trong cùng hồ sơ Chrome. Nếu bị gián đoạn, bấm tải lại để tiếp tục. Xóa dữ liệu trang, trình duyệt thu hồi bộ nhớ hoặc thay phiên bản có thể cần tải lại. Lần đầu cần HTTPS hoặc localhost. Không chạy bằng file://.
+6. **Chế độ đọc** tạo bài viết tiếng Việt từ nội dung hiện tại. Chọn **Đọc bằng BilaVoice** để nghe hai giọng của ứng dụng. Trong [Reading Mode của Chrome](https://support.google.com/chrome/answer/14218344), Chrome quản lý danh sách giọng. Trang web không cài hai giọng vào hệ điều hành.
 
-## Browser SDK 1.0
-[SDK demo and embed](https://xulytiengviet.github.io/bilavoice2.0.0/sdk/) · [API reference](sdk/README.md) · [Standalone bundle](sdk/v1/bilavoice.js). `npm run build:sdk` regenerates the bundle.
+**Giới hạn của tính khả nghịch.** Thử nghiệm từng mã theo lô với mẫu PCM kiểm thử đã khôi phục chính xác 19.440/19.440 mã từ IR và WAV nguyên vẹn. Có 16.881 mã có âm vị B27. 2.559 mã còn lại được giữ bằng mã gốc. Đây là phép thử chuyển dữ liệu. Nghe lại từ loa, micro, tệp đã nén hoặc WAV mất khối IR phải dùng ASR và có thể sai chữ. WAV chứa dữ liệu văn bản đọc được, không mã hóa bí mật.
 
-## BilaVoice Live — YouTube EN → VI
-[Open app](https://xulytiengviet.github.io/bilavoice2.0.0/app/) · [Source & requirements](app/README.md). Tab audio with explicit permission, Chrome/Deepgram STT, Chrome Translator, Vietnamese voice popup, dual SRT copy/export.
+## Tự chạy
+
+Cần Node.js 22+, Python 3.10+, curl. Lần chuẩn bị đầu tiên cần mạng. Công cụ kiểm tra SHA-256 và kích thước từng tệp theo [resources.json](resources.json). Web Worker dùng ONNX Runtime Web và Transformers.js. Demo chính không gửi văn bản hoặc âm thanh tới máy chủ suy luận.
+
+```sh
+python3 tools/site.py
+npm run check
+npm test
+npm start
+```
+
+Mở http://127.0.0.1:8000/. Nếu chỉ cần lõi G2P, P2G và C++ thì thay lệnh dựng trang bằng `python3 tools/prepare.py --core`. Trên Windows có thể dùng `py -3` thay cho `python3`.
+
+```sh
+cmake -S native -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+build/bilavoice data/registry-v1.tsv g2p vidf
+build/bilavoice data/registry-v1.tsv p2g SEA 'sˈin'
+build/bilavoice data/registry-v1.tsv restore BilaVoice.wav > source.txt
+BILA_NATIVE=./build/bilavoice npm test
+```
+
+[Quy trình CI](.github/workflows/pages.yml) chạy kiểm thử SDK, bảng B27, C++ và Chrome. Chrome lưu gói, ngắt mạng, tải lại, sinh hai giọng, chép lời từ mẫu, đọc lại WAV và từ chối mẫu bị sửa. CI chỉ yêu cầu bản chép có nội dung. Xem [cách kết nối BitNet.cpp và giới hạn của bộ tách token](docs/SPEECH-IR.md#bitnetcpp).
+
+## Tương thích
+
+[Browser SDK v1](sdk/README.md), [HTML độc lập](https://xulytiengviet.github.io/bilavoice2.0.0/sdk/BilaVoice-Online-Offline.html) và [BilaVoice Live](app/README.md) được giữ ở đường dẫn riêng. SDK v1 tiếp tục dùng khung Base27 và WAV dữ liệu 27-FSK, không chứa mô hình mới. Ứng dụng YouTube có chính sách kết nối riêng. Các thử nghiệm cũ và dịch vụ Python đã tách khỏi bản triển khai chính. [Mã cũ](https://github.com/xulytiengviet/bilavoice2.0.0/tree/archive/before-local-voices-4.1).

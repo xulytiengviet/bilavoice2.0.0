@@ -1,1 +1,113 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BilaVoice 4 · Lõi tiếng nói Việt</title><link rel="stylesheet" href="assets/speech.css"></head><body><header>BilaVoice 4.0 · Vietnamese Speech IR</header><main><h1>Tiếng Việt ↔ tiếng nói</h1><p>Chữ Quốc ngữ · CVNSS4.0 · Base27 · Trit</p><p><a href="sdk/">BilaVoice SDK · Nhúng HTML</a> · <a href="app/">YouTube EN → VI · Phiên dịch song song</a></p><p id="offline">Kiểm tra offline…</p><section><h2>01 · Văn bản / IR</h2><label>Nguồn<select id="kind"><option value="cqn">Quốc ngữ</option><option value="cvnss">CVNSS4.0</option></select></label><label>Nội dung (tối đa 896 byte UTF-8)<textarea id="source" rows="3">Tôi yêu tiếng Việt.</textarea></label><button id="convert">Tạo IR</button> <button id="restore">Phục hồi P2G</button> <button id="json">Tải JSON</button><label>Quốc ngữ<textarea id="unicode" readonly rows="2"></textarea></label><label>CVNSS4.0<textarea id="cvnss" readonly rows="2"></textarea></label><p><button id="phonemize">G2P âm vị thật (nạp WASM + từ điển ~63 MB lần đầu)</button></p><label>Âm vị từ Bila-G2P<textarea id="phones" readonly rows="3"></textarea></label><details><summary>Âm tiết / trit / IR</summary><pre id="ir"></pre></details></section><section><h2>02 · Giọng tiếng Việt Nam / Nữ</h2><p>Chọn hai giọng khác nhau và tự xác nhận giới tính; trình duyệt không cung cấp trường giới tính.</p><label><input type="checkbox" id="local" checked> Chỉ dùng giọng và STT cục bộ</label><label>Nam<select id="male"></select></label><label>Nữ<select id="female"></select></label><button id="speakM">Đọc Nam</button> <button id="speakF">Đọc Nữ</button> <button id="stopT">Dừng đọc</button><p><button id="install">Cài STT vi-VN</button> <button id="listen">Nói tiếng Việt</button> <button id="stopR">Dừng micro</button></p><p>STT là nhận dạng xác suất; offline cần gói tiếng Việt đã cài. Online có thể gửi âm thanh tới dịch vụ trình duyệt.</p><a href="reading.html">Văn bản thử Chrome Reading Mode</a></section><section><h2>03 · WAV dữ liệu khả nghịch</h2><p>27-FSK không phải tiếng nói tự nhiên; giải mã WAV gốc với CRC-16, không bảo đảm sau thu lại hoặc nén.</p><button id="wav">Tạo WAV</button> <a id="download" hidden download="bila-ir.wav">Tải WAV</a><audio id="audio" controls></audio><label>Giải mã WAV <input id="upload" type="file" accept=".wav,audio/wav"></label></section><p id="status" role="status" aria-live="polite"></p></main><footer>Long Ngo · MIT · 2026 · <a href="https://github.com/xulytiengviet/Server">Server</a> · <a href="https://github.com/xulytiengviet/bilavoice2.0.0">GitHub</a></footer><script src="src/core.js"></script><script src="src/audio.js"></script><script src="vendor/cvnss4_0_converter.v5.js"></script><script src="src/speech-ir.js"></script><script src="assets/speech.js"></script></body></html>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>BilaVoice · Giọng đọc tiếng Việt</title>
+  <link rel="stylesheet" href="./speech/style.css">
+  <link rel="icon" href="./speech/mark.svg">
+  <script src="./vendor/cvnss4_0_converter.v5.js"></script>
+  <script type="module" src="./speech/app.mjs"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m5-9v14m4-17v20m5-15v10m4-7v4"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v5l3 2"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4q0-1 1-1h11q1 0 1 1v1"/></symbol>
+</svg>
+<div id="studio">
+<header><div class="wrap bar">
+  <div class="brand"><img src="./speech/mark.svg" width="36" height="36" alt="">BilaVoice <small>4.1</small></div>
+  <nav><a href="./sdk/">SDK</a><a href="./app/">Phiên dịch YouTube</a><a href="https://github.com/xulytiengviet/bilavoice2.0.0#readme">Hướng dẫn</a>
+    <button id="offline" class="outline" disabled><svg><use href="#down"/></svg><span>Tải bản ngoại tuyến</span></button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <div class="intro"><h1>Giọng đọc tiếng Việt</h1><span class="local"><i></i>Xử lý trên thiết bị</span></div>
+  <div id="network" role="status" hidden></div>
+  <div class="tabs" aria-label="Công cụ">
+    <button data-view="write" aria-pressed="true"><svg><use href="#sound"/></svg>Tạo giọng đọc</button>
+    <button data-view="listen" aria-pressed="false"><svg><use href="#mic"/></svg>Chép lời</button>
+    <button data-view="recover" aria-pressed="false"><svg><use href="#undo"/></svg>Khôi phục</button>
+  </div>
+  <section id="listen" class="card extra" hidden>
+    <h2>Chép lời từ âm thanh</h2>
+    <p>Ghi tối đa 60 giây hoặc chọn tệp tối đa 5 phút, 32 MiB. PhoWhisper tạo bản chép gần đúng. Hãy kiểm tra lại trước khi dùng.</p>
+    <div class="actions"><button class="primary" id="record"><svg><use href="#mic"/></svg><span>Ghi âm</span></button>
+      <button class="outline" id="pickSound">Chọn tệp âm thanh</button><input id="fileSound" type="file" accept="audio/*" hidden></div>
+    <div id="transcript" hidden><p id="transcribed"></p><button id="useText" class="outline">Dùng bản chép</button></div>
+  </section>
+  <section id="recover" class="card extra" hidden>
+    <h2>Khôi phục văn bản gốc</h2>
+    <p>Chọn WAV giọng đọc do BilaVoice tạo còn nguyên khối IR hoặc tệp IR JSON. WAV được kiểm tra SHA-256. Nếu đã cắt hoặc nén âm thanh, hãy dùng Chép lời.</p>
+    <button id="pickIR" class="primary">Mở WAV hoặc IR</button>
+    <button id="original" class="outline" hidden>Tải TXT gốc</button>
+    <input id="fileIR" type="file" accept=".wav,.json" hidden>
+  </section>
+  <div class="desk">
+    <section class="card editor">
+      <div class="row">
+        <div class="modes" aria-label="Hệ chữ nhập">
+          <button data-kind="cqn" aria-pressed="true">Quốc ngữ</button>
+          <button data-kind="cvnss" aria-pressed="false">CVNSS4.0</button>
+        </div>
+        <button class="link" id="clear">Xóa</button>
+      </div>
+      <textarea id="source" aria-label="Văn bản nguồn" maxlength="12000" placeholder="Nhập hoặc dán văn bản tại đây…" spellcheck="false">Hà Nội vào thu, nắng nhẹ trên từng mái nhà. Trên con phố nhỏ, tiếng rao buổi sáng hòa cùng tiếng chim.</textarea>
+      <div class="row editorFoot">
+        <button id="read" class="link"><svg><use href="#book"/></svg>Chế độ đọc</button><span id="count"></span>
+      </div>
+    </section>
+    <section class="card controls">
+      <h2>Giọng đọc</h2>
+      <div class="voices">
+        <button data-voice="NF" aria-pressed="true"><span>♀</span>Nữ <i></i></button>
+        <button data-voice="NM1" aria-pressed="false"><span>♂</span>Nam <i></i></button>
+      </div>
+      <div class="row speed"><label for="rate">Tốc độ</label><output for="rate" id="speed">1×</output></div>
+      <input type="range" min="0.75" max="1.4" step="0.05" value="1" id="rate">
+      <button class="primary" id="generate" disabled><svg><use href="#sound"/></svg>Tạo giọng đọc</button>
+      <small>V-TTS · Giọng miền Bắc · Phi thương mại</small>
+    </section>
+  </div>
+  <div class="row state"><span id="status" role="status">Đang nạp bảng âm vị…</span><button id="cancel" hidden>Dừng</button></div>
+  <section class="player" aria-label="Bản ghi">
+    <button id="play" aria-label="Phát âm thanh" disabled><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+    <div class="wave"><canvas height="96" width="1500" id="wave"></canvas>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Vị trí phát" disabled></div>
+    <span id="time">0:00 / 0:00</span>
+    <button class="outline" id="wav" disabled><svg><use href="#down"/></svg>Tải WAV</button>
+    <audio id="audio" preload="metadata"></audio>
+  </section>
+  <div class="splitTitle"><h2>Chuyển đổi văn bản và âm vị</h2>
+    <button id="saveIR" class="link" disabled><svg><use href="#down"/></svg>Tải IR</button>
+  </div>
+  <section class="card inspect">
+    <div class="row"><strong id="otherTitle">CVNSS4.0</strong><button class="link" id="copyText" aria-label="Sao chép văn bản chuyển đổi"><svg><use href="#copy"/></svg></button></div>
+    <div id="other" class="mono"></div>
+    <div class="row phonelabel"><strong>Âm vị B27</strong><span id="coverage"></span></div>
+    <div id="phones"></div><p id="warnings" hidden></p>
+    <details id="reverse"><summary>Tra ngược âm vị về chữ viết (P2G)</summary>
+      <p>Chọn một âm vị ở trên hoặc nhập âm vị để xem các cách viết trong bảng.</p>
+      <div class="actions">
+        <select id="profile" aria-label="Bảng âm vị"><option>SEA</option><option>vi_N</option></select>
+        <input id="phone" aria-label="Âm vị" value="sˈin" maxlength="90">
+        <button class="outline" id="lookup">Tra cứu</button>
+      </div><p id="choices"></p>
+    </details>
+  </section>
+  <p class="privacy">WAV chứa văn bản có thể khôi phục. Chỉ chia sẻ tệp khi bạn muốn người nhận đọc được nội dung gốc.</p>
+</main>
+<footer class="wrap"><span>© 2026 Long Ngo · Mã ứng dụng MIT</span><a href="./sdk/">SDK</a><a href="./app/">YouTube</a><a href="./NOTICE.txt">Giấy phép</a><a href="https://github.com/xulytiengviet/Server">Server API</a></footer>
+</div>
+<section id="reader" hidden>
+  <nav><button class="outline" id="closeReader">← Quay lại</button><button class="primary" id="readAloud">Đọc bằng BilaVoice</button></nav>
+  <aside>Trong Chrome, mở Chế độ đọc để nghe bằng giọng do trình duyệt cung cấp.</aside>
+  <article lang="vi"><h1>Văn bản tiếng Việt</h1><div id="article"></div></article>
+</section>
+</body>
+</html>

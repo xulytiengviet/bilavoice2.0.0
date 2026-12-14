@@ -1,0 +1,18 @@
+BilaVoice 4.1 — Long Ngo. Original application code is MIT.
+CVNSS4.0 by Trần Tư Bình and Kiều Trường Lâm. The user-supplied converter
+retains its own terms. Redistribution rights are unconfirmed.
+B27-G2P data and reader: see licenses/B27-NOTICE and licenses/B27-LICENSE.
+SEA-G2P by pnnbao97, Apache-2.0. The supplement includes IPA-dict data.
+The V-TTS model and web phonemizer are from tronghieuit/v-tts
+(e22eef3267869375e40a096b376cde94aa41e610, CC BY-NC 4.0).
+https://github.com/tronghieuit/v-tts
+https://creativecommons.org/licenses/by-nc/4.0/
+The web phonemizer derives from v-nhandt21/Viphoneme. ES module exports added.
+Only speakers NF and NM1 are enabled. Non-commercial voice pack.
+ASR: vinai/PhoWhisper-tiny, OpenAI Whisper. Quantized by huuquyet.
+https://huggingface.co/huuquyet/PhoWhisper-tiny (WTFPL, see model card).
+https://huggingface.co/vinai/PhoWhisper-tiny
+Transformers.js (Hugging Face) Apache-2.0. ONNX Runtime Web (Microsoft) MIT.
+Native headers nlohmann/json and PicoSHA2 retain their embedded MIT notices.
+See licenses/ and resources.json for source files, revisions and SHA-256.
+BilaVoice Live retains its separate app/LICENSE.
