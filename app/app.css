@@ -566,3 +566,24 @@ footer a {
     gap: 5px;
   }
 }
+
+/* Compact local voice controls; no additional fonts or UI dependencies. */
+.voice-source { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.settings { align-self: start; }
+.statusrow { flex-wrap: wrap; min-height: 28px; }
+.selector { margin: 8px 0 12px; }
+.selector button { min-height: 42px; }
+.preview { grid-template-columns: minmax(0,1fr) auto; gap: 6px; padding-bottom: 12px; margin-bottom: 8px; }
+.preview label { grid-column: 1 / -1; }
+.preview input { width: 100%; }
+.preview button { padding-inline: 9px; }
+.settings .switch { min-height: 35px; }
+#storage { margin-top: 4px; padding-top: 4px; }
+@media (min-width: 651px) and (max-width: 820px) {
+  .voice-source { grid-column: 1; }
+  .settings .line { grid-row: 1; }
+  .preview { padding-bottom: 0; margin-bottom: 0; }
+}
+@media (max-width: 360px) {
+  .preview { grid-template-columns: 1fr; }
+}

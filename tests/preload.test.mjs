@@ -97,3 +97,40 @@ test('stop during synthesis reinitializes one fresh worker and ignores late mess
   workers[1].reply({ready:true});await tick();
   assert.equal(states.at(-1),'ready');
 });
+
+test('worker that stops responding is terminated; retry can recover',async()=>{
+  const workers=[],states=[];
+  const client=createClient({
+    storage:Promise.resolve(), timeoutMs:25,
+    spawn:()=>{const w={postMessage(){},terminate(){this.closed=true;}};workers.push(w);return w;},
+    voiceState:(phase)=>states.push(phase),status:()=>{}
+  });
+  client.preload();
+  await new Promise(resolve=>setTimeout(resolve,80));
+  assert.equal(states.at(-1),'error');
+  assert.equal(workers[0].closed,true);
+  client.preload();await tick();
+  workers[1].onmessage({data:{ready:true}});
+  await tick();
+  assert.equal(states.at(-1),'ready');
+});
+
+test('live readiness rejects missing or identical voice samples then accepts distinct PCM',async()=>{
+  const workers=[],states=[],samples=[];
+  const client=createClient({
+    storage:Promise.resolve(),
+    spawn:()=>{const w={postMessage(){},terminate(){this.closed=true;}};workers.push(w);return w;},
+    voiceState:(phase)=>states.push(phase),status:()=>{},onSamples:s=>samples.push(s)
+  });
+  const pcm=new Float32Array(6000).fill(.1);
+  client.preload();await tick();
+  workers[0].onmessage({data:{ready:true,samples:{phrase:'Xin chào.',NF:pcm,NM1:pcm.slice()}}});
+  await tick();
+  assert.equal(states.at(-1),'error');
+  assert.equal(samples.length,0);
+  client.preload();await tick();
+  workers[1].onmessage({data:{ready:true,samples:{phrase:'Xin chào.',NF:pcm,NM1:new Float32Array(6000).fill(.2)}}});
+  await tick();
+  assert.equal(states.at(-1),'ready');
+  assert.equal(samples.length,1);
+});

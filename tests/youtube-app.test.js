@@ -14,5 +14,6 @@ test('Live app uses only the bundled voice client and valid UI bindings',()=>{
   a.deepEqual([...h.matchAll(/data-voice="([^"]+)"/g)].map(m=>m[1]),['NF','NM1']);
   a.equal(h.includes('sdk/v1/bilavoice.js'),false);
   a.ok(fs.readFileSync('app/app.mjs','utf8').includes('client.preload()'));
+  for(const file of ['speech/client.mjs','speech/worker.mjs','speech/tts.mjs','app/narration.mjs','app/voice.mjs']) a.doesNotMatch(fs.readFileSync(file,'utf8'),/azure|edge-tts|microsoft|speechSynthesis|SpeechSynthesisUtterance/i);
 });
 test('Saydi PCM worklet produces 16 kHz packets and silent output',()=>{let Klass;const messages=[];const ctx=vm.createContext({sampleRate:48000,AudioWorkletProcessor:class{constructor(){this.port={postMessage:m=>messages.push(m)};}},registerProcessor:(name,k)=>{a.equal(name,'pcm16-capture');Klass=k;}});vm.runInContext(fs.readFileSync('app/audio-worklet.js','utf8'),ctx);const p=new Klass({processorOptions:{targetSampleRate:16000}});for(let i=0;i<400;i++)p.process([[new Float32Array(128).fill(.25),new Float32Array(128).fill(.5)]],[[new Float32Array(128)]]);const pcm=messages.filter(x=>x.type==='pcm');a.ok(pcm.length>=10);a.equal(pcm[0].buffer.byteLength,3200);a.ok(new Int16Array(pcm[0].buffer).every(x=>x===12288));});

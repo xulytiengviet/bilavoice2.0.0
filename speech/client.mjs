@@ -1,10 +1,15 @@
 // One background bootstrap per tab. Foreground work may be cancelled independently.
-export function createClient({storage,voiceState,status,onSamples,spawn=()=>new Worker(
+export function createClient({storage,voiceState,status,onSamples,timeoutMs=180000,spawn=()=>new Worker(
   new URL('./worker.mjs',import.meta.url),{type:'module'})}) {
   // TTS and ASR keep independent sessions. A microphone error must not evict both voices.
   function channel() {
-    let worker,pending;
+    let worker,pending,timer;
+    function arm() {
+      clearTimeout(timer);
+      timer=setTimeout(()=>close(Error('Bộ xử lý giọng không phản hồi. Hãy thử lại.')),timeoutMs);
+    }
     function close(reason) {
+      clearTimeout(timer);
       worker?.terminate();
       worker=undefined;
       pending?.reject(reason);
@@ -21,13 +26,15 @@ export function createClient({storage,voiceState,status,onSamples,spawn=()=>new 
           };
           current.onmessage=({data:result})=>{
             if(worker!==current||!pending) return;
-            if(result.message) return pending.progress(result.message);
+            if(result.message) {arm();return pending.progress(result.message);}
             if(result.error) return close(Error(result.error));
+            clearTimeout(timer);
             pending.resolve(result);
             pending=undefined;
           };
         }
         pending={resolve,reject,progress};
+        arm();
         try {worker.postMessage(data,data.pcm?[data.pcm.buffer]:[]);}
         catch(error) {close(error);}
       });
@@ -42,11 +49,21 @@ export function createClient({storage,voiceState,status,onSamples,spawn=()=>new 
     const request={action:'prepare'};
     if(onSamples) request.preview=true;
     warm=storage.then(()=>speech.send(request,text=>voiceState('loading',text)))
-      .then(({samples})=>{
-        if(samples) onSamples?.(samples);
+      .then(({ready: confirmed,samples})=>{
+        if(confirmed!==true) throw Error('Bộ xử lý chưa xác nhận hai giọng.');
+        if(onSamples) {
+          const valid=pcm=>pcm instanceof Float32Array&&pcm.length>4800&&
+            pcm.every(Number.isFinite)&&pcm.some(x=>Math.abs(x)>.001);
+          if(typeof samples?.phrase!=='string'||!samples.phrase.trim()||
+             !valid(samples.NF)||!valid(samples.NM1)||
+             (samples.NF.length===samples.NM1.length&&samples.NF.every((x,i)=>x===samples.NM1[i])))
+            throw Error('Chưa nhận được hai tín hiệu giọng hợp lệ.');
+          onSamples(samples);
+        }
         ready=true;
         voiceState('ready','Cả hai giọng đã sẵn sàng');
-      },error=>{
+      }).catch(error=>{
+        speech.close(error);
         warm=undefined;
         ready=false;
         voiceState('error','Chưa nạp được giọng',error.message);

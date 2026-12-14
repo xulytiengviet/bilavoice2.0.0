@@ -10,6 +10,8 @@ Long Ngo phát triển. Mã ứng dụng theo MIT, kế thừa khâu thu âm tab
 2. Khi thấy **Hai giọng đã sẵn sàng**, chọn **Nữ** (NF) hoặc **Nam** (NM1) rồi bấm **Nghe thử**. Câu “Xin chào.” đã có sẵn. Bạn có thể thay bằng câu khác dài tối đa 180 ký tự UTF-16 và nhấn Enter. Nhấn Esc để dừng.
 3. Giọng được tổng hợp tại máy. Không cần tài khoản, khóa dịch vụ hay cài giọng vào hệ điều hành. Khi bộ nhớ đệm còn nguyên, có thể mở lại trang bằng cùng hồ sơ trình duyệt và nghe thử ngoại tuyến. Video YouTube vẫn cần mạng.
 
+Ứng dụng Live chỉ dùng V-TTS NF/NM1, không sử dụng Microsoft Neural, Azure, edge-tts hay Web Speech synthesis. Không có nguồn giọng thay thế tự động. Nếu Worker không phản hồi trong 180 giây (tính từ tiến độ gần nhất), ứng dụng báo lỗi và cho phép thử lại, không hiển thị trạng thái sẵn sàng giả.
+
 Cùng một Web Worker và bốn phiên ONNX phục vụ hai mã người nói. Khi mở trang, Worker tổng hợp thử cả hai giọng trong im lặng. Chỉ báo sẵn sàng khi hai tín hiệu PCM 24 kHz có mẫu hữu hạn, có âm lượng và khác nhau. Tín hiệu thử được chuyển thẳng sang tab để phát ngay lần đầu. Phép thử này không kiểm tra loa vật lý hay chất lượng dịch.
 
 ## Xem video có thuyết minh

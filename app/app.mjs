@@ -122,6 +122,7 @@ const client = createClient({
   },
   voiceState(phase, text, detail) {
     voiceReady = phase === 'ready';
+    if (!voiceReady) samples = undefined;
     $('voiceState').dataset.state = phase;
     $('voiceState').textContent = voiceReady ? 'Hai giọng đã sẵn sàng' : text;
     $('reloadVoice').hidden = phase !== 'error';
@@ -129,8 +130,8 @@ const client = createClient({
     else if (storageFailed) cacheError();
     else
       $('storage').textContent = voiceReady
-        ? 'Giọng đọc được tạo trên máy.'
-        : 'Lần đầu tải khoảng 176 MiB. Hai giọng dùng chung dữ liệu trên máy.';
+        ? 'Đã kiểm tra cả Nam và Nữ. Có thể nghe thử.'
+        : 'Lần đầu tải khoảng 176 MiB; tự lưu để dùng lại.';
     controls();
   },
   status() {},
@@ -199,7 +200,10 @@ $('listen').onclick = run(listen);
 $('sample').onkeydown = (e) => {
   if (e.key === 'Enter' && !$('listen').disabled) $('listen').click();
 };
-$('reloadVoice').onclick = client.preload;
+$('reloadVoice').onclick = () => {
+  state('Đang nạp lại hai giọng tiếng Việt…');
+  client.preload();
+};
 window.addEventListener('online', () => {
   if ($('voiceState').dataset.state === 'error') client.preload();
 });
