@@ -10,3 +10,5 @@ test('C++17 parity',t=>{const {spawnSync}=require('node:child_process'),fs=requi
  try{const b=spawnSync(cc,['-std=c++17','-O2','native/bila_ir.cpp','native/cli.cpp','-o',exe],{encoding:'utf8'});a.equal(b.status,0,b.stderr);
  for(const text of samples)for(const kind of ['cqn','cvnss']){const p=spawnSync(exe,['pack-'+kind],{input:text,encoding:'utf8'});a.equal(p.status,0);a.equal(p.stdout,I.pack(text,kind));const q=spawnSync(exe,['unpack'],{input:p.stdout,encoding:'utf8'});a.equal(q.status,0);a.equal(q.stdout,text);}}
  finally{fs.rmSync(dir,{recursive:true,force:true});}});
+
+test('strict Base27 rejects non-alphabet trailing newline',()=>a.throws(()=>I.unpack('VUA   A\n')));
