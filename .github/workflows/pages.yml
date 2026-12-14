@@ -21,7 +21,7 @@ jobs:
       - name: Verify CVNSS Unicode Base27 bridge and deterministic 27-FSK
         run: npm test
       - name: Check frontend JS syntax
-        run: node --check assets/app.js
+        run: npm run check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

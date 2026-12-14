@@ -7,3 +7,6 @@ Long Ngo · MIT · 2026
 Focused TTS/STT/ASR, CVNSS4.0 and lossless source transport. Run `npm test`. For native `cmake -S native -B build && cmake --build build`. Actual phonemes are optional upstream Bila-G2P WASM; two voices must be configured on device. Data WAV is not natural speech. Offline cache requires initial HTTPS access; ASR/TTS requires installed Vietnamese support. Legacy lab remains in Git history and source for compatibility; not loaded by the new UI.
 
 See detailed limitations and ABI in the IR specification.
+
+## Browser SDK 1.0
+[SDK demo and embed](https://xulytiengviet.github.io/bilavoice2.0.0/sdk/) · [API reference](sdk/README.md) · [Standalone bundle](sdk/v1/bilavoice.js). `npm run build:sdk` regenerates the bundle.
