@@ -119,7 +119,10 @@ try {
   // Reproducible video, English transcription and translation inputs for CI.
   // The worker, popup, synthesis, Web Audio playback and SRT are real.
   const realCapture = !!process.env.BV_CAPTURE;
-  if (realCapture) await page.evaluate(() => { document.title = 'BilaVoice Live Capture Test'; });
+  if (realCapture)
+    await page.evaluate(() => {
+      document.title = 'BilaVoice Live Capture Test';
+    });
   if (!realCapture)
     await context.addInitScript(() => {
       const devices = navigator.mediaDevices;
@@ -209,6 +212,35 @@ try {
   const outputPromise = page.waitForEvent('popup');
   await click('#start');
   const output = await outputPromise;
+  output.on('dialog', async (dialog) => {
+    if (dialog.type() === 'confirm' && dialog.message().includes('BilaVoice Live')) {
+      console.log('Tab identity unavailable, confirming the selected test tab');
+      await dialog.accept();
+    } else await dialog.dismiss();
+  });
+  if (realCapture) {
+    output.on('console', (msg) => {
+      if (msg.text().startsWith('Capture settings')) console.log(msg.text());
+    });
+    await output.evaluate(() => {
+      const capture = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getDisplayMedia = async (options) => {
+        const stream = await capture(options);
+        const audio = stream.getAudioTracks()[0],
+          video = stream.getVideoTracks()[0];
+        console.log(
+          'Capture settings',
+          JSON.stringify({
+            surface: video?.getSettings().displaySurface,
+            identified: !!video?.getCaptureHandle?.()?.handle,
+            audio: audio?.readyState,
+            suppressed: audio?.getSettings().suppressLocalAudioPlayback,
+          }),
+        );
+        return stream;
+      };
+    });
+  }
   await output.locator('#share').click();
   try {
     await page.waitForFunction(

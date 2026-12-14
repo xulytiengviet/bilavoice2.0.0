@@ -14,6 +14,19 @@
       surfaceSwitching: 'exclude',
     };
   }
+  // A missing handle can mean that Chrome withholds the tab identity.
+  // Refuse a known mismatch, and require confirmation before processing an unknown tab.
+  function verifyTab(track, expected, confirmTab) {
+    const surface = track?.getSettings().displaySurface;
+    if (!track || (surface && surface !== 'browser'))
+      throw Error('Chỉ chọn tab trình duyệt, không chọn màn hình/cửa sổ.');
+    const actual = track.getCaptureHandle?.()?.handle;
+    if (expected && actual) {
+      if (actual !== expected) throw Error('Chọn đúng tab BilaVoice Live đang mở video.');
+      return;
+    }
+    if (!confirmTab()) throw Error('Đã hủy. Hãy chia sẻ tab BilaVoice Live có video.');
+  }
   function suppression(track) {
     const v = track?.getSettings?.().suppressLocalAudioPlayback;
     return typeof v === 'boolean' ? v : null;
@@ -42,5 +55,11 @@
     }
     return suppression(track) === silent;
   }
-  return Object.freeze({ captureOptions, suppression, assertSuppression, changeSuppression });
+  return Object.freeze({
+    verifyTab,
+    captureOptions,
+    suppression,
+    assertSuppression,
+    changeSuppression,
+  });
 });

@@ -17,7 +17,7 @@ Cùng một Web Worker và bốn phiên ONNX phục vụ hai mã người nói. 
 1. Dán liên kết video YouTube tiếng Anh cho phép nhúng. Trang tự mở video. Nếu đã có phụ đề, bấm **Mở video** và xác nhận trước khi thay.
 2. Dùng **Chỉ nghe tiếng Việt** hoặc hai công tắc độc lập. Có thể tắt cả hai để chỉ lấy phụ đề.
 3. Bấm **Bắt đầu**. Nếu cần, mở **Nhận dạng và dịch** để cài gói tiếng Anh và chuẩn bị bộ dịch Anh → Việt của Chrome. Dùng Chrome máy tính có hỗ trợ nhận dạng luồng âm thanh tab và Translator API. Khả năng tải gói ngôn ngữ tùy thiết bị.
-4. Khi bật thuyết minh, cửa sổ **Loa tiếng Việt** sẽ mở. Bấm **Chia sẻ tab video**, chọn tab **BilaVoice Live** đang có video và bật chia sẻ âm thanh tab. Giữ cửa sổ loa mở. Cửa sổ này chỉ phát kết quả, không tải thêm bộ mô hình. Khi tắt thuyết minh từ đầu, chia sẻ ngay trong tab chính.
+4. Khi bật thuyết minh, cửa sổ **Loa tiếng Việt** sẽ mở. Bấm **Chia sẻ tab video**, chọn tab **BilaVoice Live** đang có video và bật chia sẻ âm thanh tab. Nếu Chrome ẩn mã tab, xác nhận lại tab có video trước khi tiếp tục. Giữ cửa sổ loa mở. Cửa sổ này chỉ phát kết quả, không tải thêm bộ mô hình. Khi tắt thuyết minh từ đầu, chia sẻ ngay trong tab chính.
 5. Đổi giọng để áp dụng từ câu tiếp theo. Bấm **Dừng** trước khi tua, đổi tốc độ hoặc chuyển video. Mở **Phụ đề SRT** để sao chép hay lưu từng ngôn ngữ. Có thể nhập SRT tiếng Anh để dịch khi thiếu nhận dạng.
 
 ## Giới hạn và xử lý lỗi

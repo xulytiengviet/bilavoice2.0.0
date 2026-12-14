@@ -11,3 +11,14 @@ test('isolated speaker excludes itself from tab selection',()=>{
   a.equal(R.captureOptions(false).preferCurrentTab,true);
   a.doesNotMatch(fs.readFileSync('app/app.mjs','utf8'),/player\.mute\(/);
 });
+
+test('tab identity distinguishes known mismatches from missing metadata',()=>{
+  const video=(handle,surface='browser')=>({
+    getSettings:()=>({displaySurface:surface}),getCaptureHandle:()=>handle?{handle}:null
+  });
+  R.verifyTab(video('a'),'a',()=>a.fail('unexpected question'));
+  a.throws(()=>R.verifyTab(video('b'),'a',()=>true),/đúng tab/);
+  a.throws(()=>R.verifyTab(video(null,'window'),'a',()=>true),/màn hình/);
+  a.throws(()=>R.verifyTab(video(null),'a',()=>false),/hủy/);
+  R.verifyTab(video(null),'a',()=>true);
+});

@@ -571,13 +571,11 @@ async function start(win = window) {
     stream = await capture(silent, win);
     if (win !== window && (win !== voiceWindow || win.closed)) throw Error('Đã hủy chia sẻ.');
     const surfaceTrack = stream.getVideoTracks()[0];
-    if (handle && surfaceTrack?.getCaptureHandle && surfaceTrack.getCaptureHandle()?.handle !== handle)
-      throw Error('Chọn đúng tab BilaVoice Live đang mở video.');
     const track = stream.getAudioTracks()[0];
     if (!track) throw Error('Chưa chia sẻ âm thanh tab. Chọn tab và bật Chia sẻ âm thanh.');
-    const surface = stream.getVideoTracks()[0]?.getSettings().displaySurface;
-    if (surface && surface !== 'browser')
-      throw Error('Chỉ chọn tab trình duyệt, không chọn màn hình/cửa sổ.');
+    A.verifyTab(surfaceTrack, handle, () =>
+      win.confirm('Chrome chưa cung cấp mã tab. Bạn đã chọn đúng tab BilaVoice Live có video?'),
+    );
     A.assertSuppression(track, silent);
     s = {
       stream,
