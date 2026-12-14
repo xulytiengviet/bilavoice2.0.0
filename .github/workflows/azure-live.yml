@@ -1,6 +1,12 @@
 name: Azure live voice acceptance
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/azure-gate.js'
+      - 'scripts/azure-live-check.cjs'
+      - '.github/workflows/azure-live.yml'
 permissions:
   contents: read
 jobs:
