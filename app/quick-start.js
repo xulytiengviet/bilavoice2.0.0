@@ -28,7 +28,6 @@
     }
     p = p || {};
     return {
-      voice: ['NF','NM1'].includes(p.voice) ? p.voice : 'AUTO',
       original: typeof p.original === 'boolean' ? p.original : true,
       speak: typeof p.speak === 'boolean' ? p.speak : true,
       localOnly: p.localOnly === true,

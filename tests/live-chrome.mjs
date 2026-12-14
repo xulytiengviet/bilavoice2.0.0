@@ -29,96 +29,38 @@ try {
     console.error(event.error());
     errors.push(event.error().message);
   });
-  await context.addInitScript(() => {
-    // Observe the actual float samples handed to Web Audio. Do not stub TTS.
-    window.probes = [];
-    window.work = [];
-    const send = Worker.prototype.postMessage;
-    Worker.prototype.postMessage = function (data, ...rest) {
-      window.work.push(data.action);
-      return send.call(this, data, ...rest);
+  // Deterministic browser-speech adapter test, not an acoustic quality test.
+  await context.addInitScript(()=>{
+    window.probes=[];
+    const voices=[{name:'Microsoft HoaiMy',lang:'vi-VN',voiceURI:'Microsoft'},{name:'Google tiếng Việt',lang:'vi-VN',voiceURI:'Google vi',localService:false}];
+    let timer;
+    const engine=new EventTarget();
+    engine.getVoices=()=>voices;
+    engine.speak=u=>{
+      window.probes.push({text:u.text,voice:u.voice.name,lang:u.lang,rate:u.rate});
+      timer=setTimeout(()=>u.onend?.(),400);
     };
-    const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...args) {
-      const data = this.buffer.getChannelData(0);
-      let peak = 0,
-        hash = 1;
-      for (const value of data) {
-        peak = Math.max(peak, Math.abs(value));
-        hash = (Math.imul(hash, 31) + Math.round(value * 32768)) | 0;
-      }
-      window.probes.push({ hash, peak, length: data.length, rate: this.buffer.sampleRate });
-      return start.apply(this, args);
-    };
+    engine.cancel=()=>clearTimeout(timer);
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:engine});
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text;}}});
   });
-  const click = (s) => page.locator(s).click();
-  async function ready() {
-    await page.waitForFunction(() => document.querySelector('#voiceState').dataset.state !== 'loading');
-    console.log(
-      'Voice startup',
-      await page.locator('#voiceState').textContent(),
-      await page.locator('#storage').textContent(),
-    );
-    assert.equal(await page.locator('#voiceState').getAttribute('data-state'), 'ready');
-    assert.deepEqual(await page.evaluate(() => window.probes), []);
-  }
-  await page.addInitScript(() => { if (!localStorage.getItem('bilavoice-ui-v3')) localStorage.setItem('bilavoice-ui-v3', JSON.stringify({voice:'NF'})); });
-  await page.goto(process.env.DEMO || 'http://127.0.0.1:8888/app/');
-  await ready();
-  assert.equal(connections.filter((x) => x.pathname.includes('/models/asr/')).length, 0);
-  assert.equal(
-    connections.filter((x) => x.protocol === 'https:' && x.origin !== new URL(page.url()).origin)
-      .length,
-    0,
-  );
-  assert.equal(await page.locator('[data-voice]').count(), 3);
-  await page.screenshot({ path: 'build/live.png' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: 'build/live-mobile.png', fullPage: true });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-  await page.setViewportSize({ width: 1366, height: 850 });
-  for (const id of ['NM1', 'NF']) {
-    await click('[data-voice="' + id + '"]');
-    await click('#listen');
-    await page.waitForFunction(() => document.querySelector('#listen').dataset.play === 'playing');
-    await click('#listen');
-    await page.waitForFunction(() => !document.querySelector('#start').disabled);
-  }
-  const warm = await page.evaluate(() => ({ audio: window.probes.splice(0), work: window.work }));
-  assert.notEqual(warm.audio[0].hash, warm.audio[1].hash);
-  assert.deepEqual(warm.work, ['prepare'], 'default samples must not invoke synthesis again');
-  console.log('Two instant previews, one worker bootstrap');
-  await page.locator('#sample').fill('Xin chào Việt Nam.');
-  const samples = async (p) => p.evaluate(() => window.probes);
-  const check = ({ peak, rate, length }) => {
-    assert.ok(peak > 0.001 && Number.isFinite(peak));
-    assert.ok(length > 4800);
-    assert.equal(rate, 24000);
-  };
-  for (const id of ['NF', 'NM1']) {
-    await click('[data-voice="' + id + '"]');
-    await click('#listen');
-    await page.waitForFunction(() => document.querySelector('#listen').dataset.play === 'idle');
-    const pcm = (await samples(page)).at(-1);
-    check(pcm);
-    console.log(id, pcm);
-  }
-  const [female, male] = await samples(page);
-  assert.notEqual(female.hash, male.hash);
-  await context.setOffline(true);
-  await page.reload();
-  await ready();
-  assert.equal(await page.locator('[data-voice=NM1]').getAttribute('aria-pressed'), 'true');
-  await page.locator('#sample').fill('Xin chào Việt Nam.');
-  await page.locator('#sample').press('Enter');
-  await page.waitForFunction(() => window.probes.length === 1);
-  assert.equal((await samples(page))[0].hash, male.hash);
+  const click=s=>page.locator(s).click();
+  const samples=async p=>p.evaluate(()=>window.probes);
+  await page.goto(process.env.DEMO||'http://127.0.0.1:8888/app/');
+  await page.waitForFunction(()=>document.querySelector('#voiceState').dataset.state==='ready');
+  assert.equal(await page.locator('#voiceState').textContent(),'Google tiếng Việt');
+  assert.equal(await page.locator('[data-voice]').count(),0);
+  assert.equal(connections.filter(x=>/\/models\/|\/runtime\/|\/speech\/worker/.test(x.pathname)).length,0);
+  await page.screenshot({path:'build/live.png'});
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+  await page.setViewportSize({width:1366,height:850});
   await click('#listen');
-  await page.waitForFunction(() => !document.querySelector('#start').disabled);
-  console.log('Offline reload and playback OK');
-  await context.setOffline(false);
-  // Reproducible video, English transcription and translation inputs for CI.
-  // The worker, popup, synthesis, Web Audio playback and SRT are real.
+  await page.waitForFunction(()=>window.probes.length===1);
+  await page.waitForFunction(()=>document.querySelector('#listen').dataset.play==='idle');
+  assert.equal((await samples(page))[0].voice,'Google tiếng Việt');
+  assert.equal((await samples(page))[0].lang,'vi-VN');
+  // Real or simulated capture; deterministic STT/translation and browser speech adapter.
   const realCapture = !!process.env.BV_CAPTURE;
   if (realCapture)
     await page.evaluate(() => {
@@ -283,17 +225,16 @@ try {
   await page.waitForFunction(() =>
     document.querySelector('#state').textContent.startsWith('Đang nhận'),
   );
-  for (const [i, id] of ['NM1', 'NF'].entries()) {
-    await click('[data-voice="' + id + '"]');
-    await page.evaluate(() => window.cue());
-    await output.waitForFunction((count) => window.probes.length === count, i + 1);
-    assert.ok((await output.locator('#label').textContent()).includes(i ? 'Nữ' : 'Nam'));
-    check((await samples(output))[i]);
-    console.log('Live output', id, (await samples(output))[i]);
+  for(let i=0;i<2;i++){
+    await page.evaluate(i=>{
+      window.testRec.onresult({resultIndex:0,results:[Object.assign([{transcript:'Hello Vietnam '+i}],{isFinal:true})]});
+    },i);
+    await output.waitForFunction(count=>window.probes.length===count,i+1);
+    assert.equal((await samples(output))[i].voice,'Google tiếng Việt');
+    assert.equal((await samples(output))[i].text,'Xin chào Việt Nam.');
   }
-  const waves = await samples(output);
-  assert.notEqual(waves[0].hash, waves[1].hash);
-  assert.equal((await samples(page)).length, 1, 'narration must not feed the captured tab');
+  assert.equal((await samples(page)).length,1,'narration must not feed the captured tab');
+  assert.equal(connections.filter(x=>/\/models\/|\/runtime\/|\/speech\/worker/.test(x.pathname)).length,0);
   await click('#original');
   if (!realCapture) await page.waitForFunction(() => document.querySelector('#original').checked);
   await click('#speak');

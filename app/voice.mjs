@@ -1,9 +1,7 @@
-import { createOutput } from './narration.mjs';
-import { createGoogleOutput } from './google-voice.mjs';
+import { createBrowserOutput } from './google-voice.mjs';
 
-// This window owns audio playback only. No second copy of the models.
-const output = createOutput();
-const google=createGoogleOutput();
+// Browser speech is played outside the captured tab.
+const browserVoice=createBrowserOutput();
 const button = document.getElementById('share');
 const message = document.getElementById('message');
 const title = document.getElementById('label');
@@ -19,10 +17,8 @@ window.bilaSpeaker = {
       button.disabled = true;
       message.textContent = share ? 'Chọn tab video có âm thanh.' : 'Đang bật loa…';
       try {
-        // Begin both operations in the gesture; do not begin STT until audio unlock succeeds.
-        const unlocking = output.unlock();
-        unlocking.catch(() => {});
-        await start(unlocking);
+        // Browser speech needs no AudioContext or model initialization.
+        await start(Promise.resolve());
         button.hidden = true;
         message.textContent = 'Đang chờ bản dịch…';
         window.opener?.focus();
@@ -34,15 +30,14 @@ window.bilaSpeaker = {
     };
   },
   play(pcm, text, voice) {
-    title.textContent = 'Đang đọc · ' + (voice === 'GOOGLE' ? 'Google' : voice === 'NM1' ? 'Nam' : 'Nữ');
+    title.textContent = 'Đang đọc';
     message.textContent = text;
-    return (voice==='GOOGLE'?google.play(text,1.03):output.play(pcm)).finally(() => {
+    return browserVoice.play(text,1.03).finally(() => {
       title.textContent = 'Loa tiếng Việt';
     });
   },
   stop() {
-    output.stop();
-    google.stop();
+    browserVoice.stop();
     title.textContent = 'Loa tiếng Việt';
     message.textContent = 'Đã dừng đọc.';
   },

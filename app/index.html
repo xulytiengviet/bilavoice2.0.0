@@ -41,15 +41,10 @@
       </section>
       <aside class="panel settings">
         <h2>Giọng thuyết minh tiếng Việt</h2>
-        <p class="voice-source" id="voiceSource">Đang tìm giọng Google tiếng Việt…</p>
+        <p class="voice-source" id="voiceSource">Giọng trình duyệt</p>
         <div class="statusrow">
           <span id="voiceState" role="status" data-state="loading">Đang tìm giọng tiếng Việt…</span>
           <button id="reloadVoice" class="flat" hidden>Thử lại</button>
-        </div>
-        <div class="selector" role="group" aria-label="Giọng thuyết minh">
-          <button type="button" data-voice="AUTO" aria-pressed="true">Google tự động</button>
-          <button type="button" data-voice="NF" aria-pressed="false">Nữ</button>
-          <button type="button" data-voice="NM1" aria-pressed="false">Nam</button>
         </div>
         <div class="preview">
           <label for="sample">Câu nghe thử</label>
@@ -63,7 +58,7 @@
         <label class="switch">Thuyết minh tiếng Việt<input type="checkbox" role="switch" id="speak" checked></label>
         <label class="switch">Tiếng gốc<input type="checkbox" role="switch" id="original" checked></label>
         <p id="audioStatus" class="note"></p>
-        <p id="storage" class="note">Google ưu tiên; Nam/Nữ dùng V-TTS nội bộ.</p>
+        <p id="storage" class="note"></p>
       </aside>
     </div>
     <div class="activity" id="state" role="status" hidden></div>
@@ -111,7 +106,7 @@
         </div>
       </div>
     </details>
-    <footer><span>Long Ngo · Live Google R3.1 · <a href="https://github.com/xulytiengviet/bilavoice2.0.0/tree/main/app">Mã nguồn MIT</a></span><a href="../NOTICE.txt">Giọng V-TTS · CC BY-NC 4.0</a></footer>
+    <footer><span>Long Ngo · Live Browser R4 · <a href="https://github.com/xulytiengviet/bilavoice2.0.0/tree/main/app">Mã nguồn MIT</a></span><a href="../">Đọc văn bản</a></footer>
   </main>
 </body>
 </html>

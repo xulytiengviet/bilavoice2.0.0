@@ -1,20 +1,23 @@
-// Explicit provider and language allowlist. Never select an unspecified OS voice.
-export function googleVoice(voices=[]) {
+// Use installed/exposed browser voices only. Prefer Google; reject Microsoft/Azure.
+export function browserVoice(voices=[]) {
+  const isGoogle=v=>/^Google(?:\s|$)/i.test(v.name||'');
+  const isNatural=v=>/natural|premium|enhanced|neural/i.test(v.name||'');
   return voices.filter(v=>/^vi(?:[-_]|$)/i.test(v.lang||'') &&
-    /^Google(?:\s|$)/i.test(v.name||'') && !/microsoft|azure/i.test(v.name+' '+v.voiceURI))
-    .sort((a,b)=>Number(/natural|premium|enhanced|neural/i.test(b.name))-Number(/natural|premium|enhanced|neural/i.test(a.name)) || Number(!!b.default)-Number(!!a.default))[0] || null;
+    !/microsoft|azure|hoai\s*my|nam\s*minh/i.test((v.name||'')+' '+(v.voiceURI||'')))
+    .sort((a,b)=>Number(isGoogle(b))-Number(isGoogle(a)) ||
+      Number(isNatural(b))-Number(isNatural(a)) || Number(!!b.default)-Number(!!a.default))[0]||null;
 }
-export function createGoogleOutput(host=globalThis) {
+export function createBrowserOutput(host=globalThis) {
   const engine=host.speechSynthesis;
   let active=null;
-  const voice=()=>googleVoice(engine?.getVoices()||[]);
+  const voice=()=>browserVoice(engine?.getVoices()||[]);
   function stop() {
     if(!active)return;
     const job=active;active=null;clearTimeout(job.timer);job.resolve();engine.cancel();
   }
   function play(text,rate=1) {
     const selected=voice();
-    if(!selected||!host.SpeechSynthesisUtterance)return Promise.reject(Error('Không có giọng Google tiếng Việt. Chọn Nam/Nữ V-TTS.'));
+    if(!selected||!host.SpeechSynthesisUtterance)return Promise.reject(Error('Không có giọng tiếng Việt phù hợp trong trình duyệt.'));
     stop();
     return new Promise((resolve,reject)=>{
       const u=new host.SpeechSynthesisUtterance(String(text));
@@ -26,8 +29,8 @@ export function createGoogleOutput(host=globalThis) {
         if(error)reject(Error(error));else resolve();
       };
       u.onend=()=>finish();
-      u.onerror=e=>finish('Giọng Google: '+(e.error||'không phát được')+'. Chọn Nam/Nữ V-TTS nếu lỗi tiếp diễn.');
-      job.timer=setTimeout(()=>{finish('Giọng Google không phản hồi. Chọn Nam/Nữ V-TTS.');engine.cancel();},Math.max(15000,Math.min(90000,text.length*180)));
+      u.onerror=e=>finish('Giọng trình duyệt: '+(e.error||'không phát được')+'.');
+      job.timer=setTimeout(()=>{finish('Giọng trình duyệt không phản hồi.');engine.cancel();},Math.max(15000,Math.min(90000,text.length*180)));
       try{engine.speak(u);}catch(e){finish(e.message);}
     });
   }

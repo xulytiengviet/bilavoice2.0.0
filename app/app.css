@@ -589,8 +589,8 @@ footer a {
 .capture-steps li + li { margin-top: 5px; }
 .output { gap: 10px; }
 
-.selector { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.selector [data-voice="AUTO"] { grid-column: 1/-1; }
 
 .workspace { margin-bottom: 12px; }
 .activity { min-height: 0; padding: 4px 2px 10px; }
+
+.settings .preview { margin-top: 8px; }
